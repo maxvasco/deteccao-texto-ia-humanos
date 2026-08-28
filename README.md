@@ -99,7 +99,7 @@ célula. Executar `00_executar_tudo.ipynb` para o pipeline completo
 
 Existem ainda notebooks auxiliares em `data/` (preparação e download de
 datasets) e em `docs/` (`gerar_relatorio.ipynb` gera o relatório com as métricas
-e gráficos reais).
+e gráficos).
 
 ## Dependências
 
