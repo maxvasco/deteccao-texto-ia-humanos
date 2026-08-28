@@ -1,0 +1,33 @@
+id,text,label,source
+1,"The enzyme catalyzed the reaction by lowering the activation energy in the aqueous solution.",human,curated_demo
+2,"Our measurements showed that the samples reached equilibrium after twelve minutes of stirring.",human,curated_demo
+3,"The telescope image revealed a faint ring around the young star during the second observation.",human,curated_demo
+4,"We repeated the experiment because the first temperature reading was inconsistent with the others.",human,curated_demo
+5,"The bridge model failed near the joint, where a small crack had been visible before the test.",human,curated_demo
+6,"In the clinic, the patient reported mild dizziness but no change in vision or appetite.",human,curated_demo
+7,"The river samples contained more nitrate downstream from the farming area than upstream.",human,curated_demo
+8,"After several attempts, I found that the program stopped when an empty file was passed to it.",human,curated_demo
+9,"The square root of sixteen is four, so the positive solution satisfies the boundary condition.",human,curated_demo
+10,"We cooled the magnet before taking the final measurement and recorded the room temperature.",human,curated_demo
+11,"The polymer became flexible when heated, although it returned to its original shape on cooling.",human,curated_demo
+12,"The survey included twenty volunteers from the engineering department and three from physics.",human,curated_demo
+13,"The microscope showed irregular cells near the edge of the tissue section.",human,curated_demo
+14,"I changed the cable and the sensor immediately started sending readings again.",human,curated_demo
+15,"The numerical result was close to zero, but rounding too early changed the final graph.",human,curated_demo
+16,"The model is reliable only when the input units are metres rather than centimetres.",human,curated_demo
+17,"The catalyst increased the reaction rate while remaining chemically unchanged at the end of the test.",ai,curated_demo
+18,"This comprehensive analysis demonstrates the fundamental importance of optimizing the reaction environment for enhanced efficiency.",ai,curated_demo
+19,"The astronomical observation provides valuable insights into the complex mechanisms governing stellar evolution.",ai,curated_demo
+20,"It is important to note that repeated experimentation can significantly contribute to the reliability of scientific conclusions.",ai,curated_demo
+21,"From an engineering perspective, the structural component represents a balanced solution that combines safety, durability, and performance.",ai,curated_demo
+22,"The clinical findings highlight the multifaceted relationship between patient wellbeing and appropriate medical intervention.",ai,curated_demo
+23,"These environmental observations underscore the urgent need for sustainable strategies and responsible resource management.",ai,curated_demo
+24,"In conclusion, the software architecture offers a robust and scalable framework for addressing diverse computational requirements.",ai,curated_demo
+25,"The mathematical formulation clearly illustrates how theoretical principles can be transformed into practical applications.",ai,curated_demo
+26,"The physical properties of the material reveal a significant potential for future technological innovation.",ai,curated_demo
+27,"Overall, the evidence suggests that an integrated and systematic approach is essential for achieving optimal outcomes.",ai,curated_demo
+28,"Furthermore, the results emphasize the interconnected nature of variables that influence the performance of the proposed methodology.",ai,curated_demo
+29,"The biological process can therefore be interpreted as a dynamic mechanism involving multiple complementary stages.",ai,curated_demo
+30,"A careful evaluation of the available evidence confirms the relevance of this approach in contemporary scientific research.",ai,curated_demo
+31,"Consequently, the proposed framework may facilitate more accurate predictions across a broad range of experimental conditions.",ai,curated_demo
+32,"Taken together, these observations provide a coherent foundation for future investigations and interdisciplinary collaboration.",ai,curated_demo

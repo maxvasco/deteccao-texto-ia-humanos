@@ -1,0 +1,93 @@
+# -*- coding: utf-8 -*-
+"""
+ficheiro: prever.py
+--------------------
+Gera ficheiro de submissão (CSV com id, label, probability_ai) usando
+um modelo NumPy ou PyTorch já treinado.
+"""
+
+import argparse
+import json
+from pathlib import Path
+
+import numpy as np
+import pandas as pd
+import torch
+
+from .dados import ler_csv_sem_rotulo
+from .vocabulario import TfidfVectorizer
+from .modelos_numpy import sigmoid
+from .modelos_torch import (ClassificadorBiLSTM, ClassificadorBoW,
+                            ClassificadorTransformer, DatasetTexto)
+
+
+def prever_numpy(pasta_modelo, dados):
+    """Faz previsões com modelo NumPy (regressão logística)."""
+    # Carrega vectorizador
+    info = json.loads((pasta_modelo / "vectorizer.json").read_text(encoding="utf-8"))
+    vec = TfidfVectorizer()
+    vec.vocabulary_ = info["vocabulary"]
+    vec.idf_ = np.asarray(info["idf"], dtype=np.float32)
+
+    # Carrega pesos
+    pesos = np.load(pasta_modelo / "model.npz")
+    X = vec.transform(dados["text"])
+    prob = sigmoid(X @ pesos["logistic_w"] + float(pesos["logistic_b"]))
+    return prob
+
+
+def prever_torch(pasta_modelo, dados):
+    """Faz previsões com modelo PyTorch."""
+    pacote = torch.load(str(pasta_modelo / "model.pt"), map_location="cpu", weights_only=False)
+    vocab = pacote["vocabulary"]
+    nome = pacote["model_name"]
+    max_len = pacote["max_len"]
+
+    if nome == "bow":
+        modelo = ClassificadorBoW(len(vocab))
+    elif nome == "bilstm":
+        modelo = ClassificadorBiLSTM(len(vocab))
+    else:
+        modelo = ClassificadorTransformer(len(vocab), max_len)
+
+    modelo.load_state_dict(pacote["model_state"])
+    modelo.eval()
+
+    dataset = DatasetTexto(dados["text"], None, vocab, max_len)
+    with torch.no_grad():
+        prob = torch.sigmoid(modelo(dataset.X)).numpy()
+    return prob
+
+
+def main():
+    parser = argparse.ArgumentParser(description="Gerar previsões para submissão")
+    parser.add_argument("--model", required=True, help="Pasta do modelo (ex: models/numpy_dataset1/)")
+    parser.add_argument("--data", required=True, help="CSV com id, text para classificar")
+    parser.add_argument("--output", required=True, help="CSV de saída com previsões")
+    parser.add_argument("--type", choices=["numpy", "torch"], default="numpy",
+                        help="Tipo de modelo (numpy ou torch)")
+    args = parser.parse_args()
+
+    pasta = Path(args.model)
+    dados = ler_csv_sem_rotulo(args.data)
+
+    if args.type == "numpy":
+        probabilidades = prever_numpy(pasta, dados)
+    else:
+        probabilidades = prever_torch(pasta, dados)
+
+    resultado = pd.DataFrame({
+        "id": dados["id"],
+        "label": np.where(probabilidades >= 0.5, "ai", "human"),
+        "probability_ai": probabilidades,
+    })
+    destino = Path(args.output)
+    destino.parent.mkdir(parents=True, exist_ok=True)
+    resultado.to_csv(destino, index=False)
+    print(f"Previsões guardadas em {destino}")
+    print(f"  - human: {(resultado['label'] == 'human').sum()}")
+    print(f"  - ai:    {(resultado['label'] == 'ai').sum()}")
+
+
+if __name__ == "__main__":
+    main()
