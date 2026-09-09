@@ -18,6 +18,10 @@ Do mais básico ao mais alto nível:
 
 ## Sequência típica de execução
 
+### 1.ª submissão
+
+O enunciado pede dois modelos nesta fase, incluindo um de implementação própria. Para gerar os pesos usados por `notebooks/01_primeira_submissao.ipynb`, execute os passos de preparação abaixo e treine apenas a Regressão Logística NumPy e a BiLSTM PyTorch:
+
 ```bash
 # 0a. (uma vez) Preparar dados do professor
 python -m codigo.preparar
@@ -28,15 +32,29 @@ python -m codigo.descarregar_dataset --nome silentone0725/ai-human-text-detectio
 # 0c. (opcional) Unificar professor + externo num único dataset
 python -m codigo.unificar --origens data/dataset1_professor.csv data/dataset_externo.csv --destino data/dataset_unificado.csv --equilibrar
 
-# 1. Treinar modelos NumPy (com dataset unificado)
-python -m codigo.treinar_numpy --data data/dataset_unificado.csv --output models/numpy_dataset1
+# 1. Modelo de implementação própria: cria models/numpy_logistic
+python -m codigo.treinar_numpy --data data/dataset_unificado.csv --model logistic --output models/numpy_logistic
 
-# 2. Treinar modelos PyTorch
+# 2. Modelo PyTorch: cria models/torch_bilstm
 python -m codigo.treinar_torch --data data/dataset_unificado.csv --model bilstm --output models/torch_bilstm
+```
+
+### Desenvolvimento posterior
+
+Para comparar todas as variantes previstas nas tarefas 2 e 3, use:
+
+```bash
+python -m codigo.treinar_numpy --data data/dataset_unificado.csv --model all --output models
+python -m codigo.treinar_torch --data data/dataset_unificado.csv --model all --output models
+
+# Ou treinar somente uma variante PyTorch
+python -m codigo.treinar_torch --data data/dataset_unificado.csv --model bow --output models/torch_bow
+python -m codigo.treinar_torch --data data/dataset_unificado.csv --model bilstm --output models/torch_bilstm
+python -m codigo.treinar_torch --data data/dataset_unificado.csv --model transformer --output models/torch_transformer
 
 # 3. Prever novos textos
-python -m codigo.prever --model models/numpy_dataset1 --data data/exemplo_submissao.csv --output resultados/predicoes.csv --type numpy
+python -m codigo.prever --model models/numpy_logistic --data data/exemplo_submissao.csv --output resultados/predicoes_numpy_logistic.csv --type numpy
 
 # 4. Avaliar no dataset2
-python -m codigo.avaliar --model models/numpy_dataset1
+python -m codigo.avaliar --model models/numpy_logistic
 ```

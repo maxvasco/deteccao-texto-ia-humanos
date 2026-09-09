@@ -81,7 +81,7 @@ class CamadaDensa:
 
     def backward(self, grad, lr, l2):
         """
-        backward: calcula gradientes e atualiza pesos com SGD.
+        backward: calcula gradientes e actualiza pesos com SGD.
         grad_w = (X^T * grad) / N + l2 * w
         grad_b = média do gradiente
         """

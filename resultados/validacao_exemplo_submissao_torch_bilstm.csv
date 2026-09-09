@@ -1,0 +1,23 @@
+id,text,probability_ai,label_predicted
+101,The laboratory repeated the measurement after replacing the damaged sensor.,0.005148906260728836,human
+102,The proposed scientific framework provides a comprehensive and robust basis for future research.,0.004969211760908365,human
+103,I honestly think we need to rethink how we teach history in schools because kids are just memorizing dates without understanding the actual impact.,0.003125665709376335,human
+104,"In conclusion, the integration of advanced machine learning algorithms fundamentally enhances data processing efficiency across multiple operational sectors.",0.004973552189767361,human
+105,"Went to that new coffee shop down the street today. The latte was okay, but the staff was super friendly and the playlist was amazing.",0.01023185160011053,human
+106,It is crucial to emphasize that the socio-economic implications of this policy shift warrant a meticulous and multi-layered analysis.,0.009992524050176144,human
+107,"Climate change isn't just a future problem. We are literally seeing crazier weather patterns every single year now, and it's getting scary.",0.0037440243177115917,human
+108,"Furthermore, the implementation of sustainable energy solutions serves as a pivotal cornerstone for mitigating global environmental degradation.",0.005745025351643562,human
+109,I forgot my umbrella this morning and got absolutely soaked walking from the subway station to the office. Total disaster start to my day.,0.0038881816435605288,human
+110,"The utilization of blockchain technology ensures an unprecedented level of security, transparency, and traceability within supply chain management.",0.006999531760811806,human
+111,"Honestly, the book was way better than the movie adaptation. They cut out so many crucial character arcs just to fit it into a two-hour runtime.",0.006215640809386969,human
+112,This research paper delineates the complex correlation between technological proliferation and contemporary cognitive development paradigms.,0.004063725471496582,human
+113,Can anyone recommend a good running shoe for flat feet? I've been getting terrible shin splints lately and really need to upgrade my gear.,0.003730313153937459,human
+114,"Moreover, the optimization of organizational workflows is directly correlated with a significant maximization of overall corporate productivity.",0.00853598490357399,human
+115,"I’ve been trying to learn guitar for three months now, and my fingers still hurt so bad, but at least I can finally play a clean G chord.",0.004299577791243792,human
+116,The dynamic interplay between fiscal policy and market volatility demands a comprehensive reassessment of traditional macroeconomic models.,0.008576848544180393,human
+117,"Just finished watching the season finale and wow, I did not see that twist coming at all. I need season two to come out immediately.",0.0044789365492761135,human
+118,"Consequently, the paradigm shift toward remote work environments necessitates a robust transformation of digital infrastructure protocols.",0.00429495656862855,human
+119,"We used to go to my grandmother's cabin every summer, and the smell of pine trees always brings back those exact childhood memories.",0.00538847129791975,human
+120,The comprehensive analysis of the collected datasets reveals a statistically significant deviation from the previously established baseline values.,0.005993255414068699,human
+121,"I tried making sourdough bread from scratch this weekend, but it turned out like a dense brick. Baking is definitely harder than it looks.",0.0032251214142888784,human
+122,It is imperative to acknowledge that the rapid evolution of digital ecosystems poses profound challenges to existing regulatory frameworks.,0.006781971547752619,human

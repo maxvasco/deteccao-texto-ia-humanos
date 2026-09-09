@@ -28,7 +28,7 @@ from .modelos_torch import (ClassificadorBiLSTM, ClassificadorBoW,
 
 def avaliar(modelo, loader, dispositivo):
     """
-    Avalia o modelo num conjunto sem atualizar pesos.
+    Avalia o modelo num conjunto sem actualizar pesos.
     Retorna (perda_média, métricas).
     """
     modelo.eval()
@@ -75,11 +75,73 @@ def criar_modelo(nome, tam_vocab, comprimento):
     return modelos[nome]
 
 
+def treinar_e_guardar(nome, pasta, loader_treino, loader_val, loader_teste,
+                      tamanho_vocab, comprimento, epocas, dispositivo, vocabulario):
+    """Treina uma variante PyTorch e guarda pesos, métricas e curvas."""
+    torch.manual_seed(42)
+    modelo = criar_modelo(nome, tamanho_vocab, comprimento).to(dispositivo)
+    otimizador = torch.optim.AdamW(modelo.parameters(), lr=1e-3, weight_decay=1e-4)
+    perda_fn = nn.BCEWithLogitsLoss()
+
+    melhor_perda = float("inf")
+    melhores_pesos = None
+    parado = 0
+    history = {"train_acc": [], "train_loss": [], "val_acc": [], "val_loss": []}
+
+    print(f"\n=== Treino PyTorch: {nome} ===")
+    for epoca in range(epocas):
+        modelo.train()
+        for textos, labels in loader_treino:
+            otimizador.zero_grad()
+            logits = modelo(textos.to(dispositivo))
+            perda = perda_fn(logits, labels.to(dispositivo))
+            perda.backward()
+            torch.nn.utils.clip_grad_norm_(modelo.parameters(), 1.0)
+            otimizador.step()
+
+        perda_treino, metricas_treino = avaliar(modelo, loader_treino, dispositivo)
+        perda_val, metricas = avaliar(modelo, loader_val, dispositivo)
+        history["train_loss"].append(perda_treino)
+        history["train_acc"].append(metricas_treino["accuracy"])
+        history["val_loss"].append(perda_val)
+        history["val_acc"].append(metricas["accuracy"])
+        print(f"Época {epoca + 1}: perda={perda_val:.4f} F1={metricas['f1']:.4f}")
+
+        if perda_val < melhor_perda:
+            melhor_perda = perda_val
+            melhores_pesos = {k: v.cpu().clone() for k, v in modelo.state_dict().items()}
+            parado = 0
+        else:
+            parado += 1
+            if parado >= 5:
+                print("Early stopping!")
+                break
+
+    modelo.load_state_dict(melhores_pesos)
+    perda_teste, metricas_teste = avaliar(modelo, loader_teste, dispositivo)
+
+    pasta.mkdir(parents=True, exist_ok=True)
+    torch.save({
+        "model_state": modelo.state_dict(),
+        "model_name": nome,
+        "vocabulary": vocabulario,
+        "max_len": comprimento,
+    }, pasta / "model.pt")
+    guardar_json(str(pasta / "metrics.json"), {"test_loss": perda_teste, "test": metricas_teste})
+    guardar_json(str(pasta / "history.json"), history)
+    desenhar_curvas(history, pasta / "learning_curves.png")
+    print(f"\nMétricas de teste ({nome}):")
+    print(json.dumps(metricas_teste, indent=2))
+    return metricas_teste
+
+
 def main():
     parser = argparse.ArgumentParser(description="Treino de modelos PyTorch")
     parser.add_argument("--data", required=True, help="CSV com id, text, label")
-    parser.add_argument("--model", choices=["bow", "bilstm", "transformer"], default="bilstm")
-    parser.add_argument("--output", required=True, help="Pasta para guardar o modelo")
+    parser.add_argument("--model", choices=["bow", "bilstm", "transformer", "all"], default="bilstm",
+                        help="Variante a treinar; use 'all' para treinar BoW, BiLSTM e Transformer")
+    parser.add_argument("--output", required=True,
+                        help="Pasta do modelo; com --model all, pasta-base onde serão criadas as subpastas torch_*")
     parser.add_argument("--epochs", type=int, default=20)
     args = parser.parse_args()
 
@@ -103,65 +165,13 @@ def main():
 
     dispositivo = torch.device("cuda" if torch.cuda.is_available() else "cpu")
 
-    # 3. Criar modelo
-    modelo = criar_modelo(args.model, len(vocab), comprimento).to(dispositivo)
-    otimizador = torch.optim.AdamW(modelo.parameters(), lr=1e-3, weight_decay=1e-4)
-    perda_fn = nn.BCEWithLogitsLoss()
-
-    # 4. Ciclo de treino com early stopping
-    melhor_perda = float("inf")
-    melhores_pesos = None
-    parado = 0
-    history = {"train_acc": [], "train_loss": [],
-               "val_acc": [], "val_loss": []}
-
-    for epoca in range(args.epochs):
-        modelo.train()
-        for textos, labels in loader_treino:
-            otimizador.zero_grad()
-            logits = modelo(textos.to(dispositivo))
-            perda = perda_fn(logits, labels.to(dispositivo))
-            perda.backward()
-            torch.nn.utils.clip_grad_norm_(modelo.parameters(), 1.0)
-            otimizador.step()
-
-        perda_treino, metricas_treino = avaliar(modelo, loader_treino, dispositivo)
-        perda_val, metricas = avaliar(modelo, loader_val, dispositivo)
-
-        history["train_loss"].append(perda_treino)
-        history["train_acc"].append(metricas_treino["accuracy"])
-        history["val_loss"].append(perda_val)
-        history["val_acc"].append(metricas["accuracy"])
-        print(f"Época {epoca+1}:  perda={perda_val:.4f}  F1={metricas['f1']:.4f}")
-
-        if perda_val < melhor_perda:
-            melhor_perda = perda_val
-            melhores_pesos = {k: v.cpu().clone() for k, v in modelo.state_dict().items()}
-            parado = 0
-        else:
-            parado += 1
-            if parado >= 5:
-                print("Early stopping!")
-                break
-
-    # 5. Avaliação final no teste
-    modelo.load_state_dict(melhores_pesos)
-    perda_teste, metricas_teste = avaliar(modelo, loader_teste, dispositivo)
-
-    # 6. Guardar modelo e métricas
-    pasta = Path(args.output)
-    pasta.mkdir(parents=True, exist_ok=True)
-    torch.save({
-        "model_state": modelo.state_dict(),
-        "model_name": args.model,
-        "vocabulary": vocab,
-        "max_len": comprimento,
-    }, pasta / "model.pt")
-    guardar_json(str(pasta / "metrics.json"), {"test_loss": perda_teste, "test": metricas_teste})
-    guardar_json(str(pasta / "history.json"), history)
-    desenhar_curvas(history, pasta / "learning_curves.png")
-    print(f"\nMétricas de teste ({args.model}):")
-    print(json.dumps(metricas_teste, indent=2))
+    # 3. Treinar uma variante ou todas. No modo all cada variante fica numa pasta própria.
+    nomes = ["bow", "bilstm", "transformer"] if args.model == "all" else [args.model]
+    pasta_base = Path(args.output)
+    for nome in nomes:
+        destino = pasta_base / f"torch_{nome}" if args.model == "all" else pasta_base
+        treinar_e_guardar(nome, destino, loader_treino, loader_val, loader_teste,
+                          len(vocab), comprimento, args.epochs, dispositivo, vocab)
 
 
 if __name__ == "__main__":

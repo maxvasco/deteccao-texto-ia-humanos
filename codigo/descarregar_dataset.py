@@ -2,7 +2,7 @@
 """
 ficheiro: descarregar_dataset.py
 ---------------------------------
-Descarrega datasets reais do HuggingFace para deteção de texto IA.
+Descarrega datasets reais do HuggingFace para detecção de texto gerado por IA.
 Uso: python -m codigo.descarregar_dataset --saida data/dataset_externo.csv --max 2000
 """
 

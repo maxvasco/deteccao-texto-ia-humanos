@@ -1,10 +1,5 @@
 # -*- coding: utf-8 -*-
-"""
-ficheiro: treinar_numpy.py
----------------------------
-Treina os modelos NumPy (Regressão Logística + Rede Neural).
-Tarefa 2 do enunciado.
-"""
+"""Treina e guarda regressão logística e DNN NumPy em pastas separadas."""
 
 import argparse
 import json
@@ -18,67 +13,64 @@ from .vocabulario import TfidfVectorizer
 from .modelos_numpy import RegressaoLogistica, RedeNeuralSimples
 
 
-def guardar_modelo(pasta, regressao, rede, vectorizador, resultados):
-    """Guarda pesos, vocabulário e métricas para usar depois."""
+def guardar_modelo(pasta, nome, modelo, vectorizador, resultados):
+    """Guarda uma variante NumPy, o vectorizador e as suas métricas."""
     pasta.mkdir(parents=True, exist_ok=True)
-
-    # Pesos dos modelos
-    pesos = {
-        "logistic_w": regressao.w,
-        "logistic_b": regressao.b,
-        "dense1_w": rede.camada1.w,
-        "dense1_b": rede.camada1.b,
-        "dense2_w": rede.camada2.w,
-        "dense2_b": rede.camada2.b,
-    }
+    if nome == "logistic":
+        pesos = {"logistic_w": modelo.w, "logistic_b": modelo.b}
+    else:
+        pesos = {
+            "dense1_w": modelo.camada1.w, "dense1_b": modelo.camada1.b,
+            "dense2_w": modelo.camada2.w, "dense2_b": modelo.camada2.b,
+        }
     np.savez(pasta / "model.npz", **pesos)
 
-    # Informação do vectorizador
     info = {"vocabulary": vectorizador.vocabulary_, "idf": vectorizador.idf_.tolist()}
     (pasta / "vectorizer.json").write_text(json.dumps(info), encoding="utf-8")
     guardar_json(str(pasta / "metrics.json"), resultados)
+    guardar_json(str(pasta / "model_info.json"), {"model_name": nome, "framework": "numpy"})
 
 
 def main():
-    parser = argparse.ArgumentParser(description="Treino dos modelos NumPy")
+    parser = argparse.ArgumentParser(description="Treino de modelos NumPy")
     parser.add_argument("--data", required=True, help="CSV com id, text, label")
-    parser.add_argument("--output", required=True, help="Pasta para guardar modelos")
+    parser.add_argument("--model", choices=["logistic", "dnn", "all"], default="all",
+                        help="Variante a treinar; 'all' cria numpy_logistic e numpy_dnn")
+    parser.add_argument("--output", required=True,
+                        help="Pasta-base com --model all; pasta do modelo para uma só variante")
     args = parser.parse_args()
 
-    # 1. Carregar dados
     dados = ler_csv_rotulado(args.data)
     rotulos = codificar_rotulos(dados["label"])
     treino, validacao, teste = dividir_por_classes(rotulos)
 
-    # 2. Vectorização TF-IDF (só no treino!)
     vectorizador = TfidfVectorizer(max_features=4000)
     X_treino = vectorizador.fit_transform(dados["text"].iloc[treino])
     X_val = vectorizador.transform(dados["text"].iloc[validacao])
     X_teste = vectorizador.transform(dados["text"].iloc[teste])
     y_treino, y_val, y_teste = rotulos[treino], rotulos[validacao], rotulos[teste]
 
-    # 3. Treinar Regressão Logística
-    print("A treinar Regressão Logística...")
-    regressao = RegressaoLogistica()
-    regressao.fit(X_treino, y_treino)
-
-    # 4. Treinar Rede Neural
-    print("A treinar Rede Neural...")
-    rede = RedeNeuralSimples(X_treino.shape[1])
-    rede.fit(X_treino, y_treino, X_val, y_val)
-
-    # 5. Avaliar
+    nomes = ["logistic", "dnn"] if args.model == "all" else [args.model]
     resultados = {}
-    for nome, modelo in [("logistic", regressao), ("dnn", rede)]:
-        resultados[nome] = {
+    for nome in nomes:
+        if nome == "logistic":
+            print("A treinar Regressão Logística...")
+            modelo = RegressaoLogistica().fit(X_treino, y_treino)
+        else:
+            print("A treinar Rede Neural NumPy...")
+            modelo = RedeNeuralSimples(X_treino.shape[1]).fit(X_treino, y_treino, X_val, y_val)
+
+        metricas = {
             "validacao": metricas_classificacao(y_val, modelo.predict_proba(X_val)),
             "teste": metricas_classificacao(y_teste, modelo.predict_proba(X_teste)),
         }
-        print(f"{nome} - F1 validação: {resultados[nome]['validacao']['f1']:.4f}")
+        resultados[nome] = metricas
+        destino = Path(args.output) / f"numpy_{nome}" if args.model == "all" else Path(args.output)
+        guardar_modelo(destino, nome, modelo, vectorizador, metricas)
+        print(f"{nome} — F1 validação: {metricas['validacao']['f1']:.4f}")
+        print(f"Guardado em {destino}")
 
-    # 6. Guardar
-    guardar_modelo(Path(args.output), regressao, rede, vectorizador, resultados)
-    print("\nMétricas de teste:")
+    print("\nMétricas de treino:")
     print(json.dumps(resultados, indent=2))
 
 

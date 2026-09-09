@@ -2,7 +2,7 @@
 """
 ficheiro: preparar.py
 ----------------------
-Prepara os datasets fornecidos pelo professor para o formato usado no projeto.
+Prepara os datasets fornecidos pelo professor para o formato usado no projecto.
 Tarefa 1 do enunciado.
 """
 
