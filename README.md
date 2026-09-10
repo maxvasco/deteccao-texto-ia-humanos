@@ -17,7 +17,7 @@
 | # | Nome |
 |------|--------|
 | 1 | Domingos Hengombe |
-| 2 | Hélder Muiengeno |
+| 2 | Hélder Muiengueno |
 | 3 | Janyra Dambi |
 | 4 | Malaquias Mussungo |
 
