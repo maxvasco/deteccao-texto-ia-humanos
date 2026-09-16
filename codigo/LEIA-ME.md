@@ -58,3 +58,14 @@ python -m codigo.prever --model models/numpy_logistic --data data/exemplo_submis
 # 4. Avaliar no dataset2
 python -m codigo.avaliar --model models/numpy_logistic
 ```
+
+### 2.ª submissão
+
+Para a 2.ª submissão, o notebook `notebooks/02_segunda_submissao.ipynb` utiliza
+a DNN NumPy e o classificador BoW em PyTorch. Confirme que os respectivos pesos
+existem antes de executar o notebook:
+
+```bash
+python -m codigo.treinar_numpy --data data/dataset_unificado.csv --model dnn --output models/numpy_dnn
+python -m codigo.treinar_torch --data data/dataset_unificado.csv --model bow --output models/torch_bow
+```

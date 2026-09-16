@@ -97,18 +97,23 @@ python -m codigo.treinar_torch --data data/dataset_unificado.csv --model all --o
 python -m codigo.avaliar --model models/numpy_logistic
 ```
 
+### 2.ª submissão
+
+Abra `notebooks/02_segunda_submissao.ipynb`, execute as células pela ordem apresentada e escolha o CSV fornecido pelo docente. O selector mostra exclusivamente `models/numpy_dnn/` e `models/torch_bow/`. O BoW foi escolhido para PyTorch por apresentar F1 de teste ligeiramente superior ao Transformer. Inclua ambos os directórios, com os respectivos ficheiros de pesos, juntamente com o notebook.
+
 ## Notebooks
 
-Os notebooks estão em `notebooks/`. A numeração segue a progressão do trabalho; o notebook 01 é o artefacto específico da 1.ª submissão e o 05 fica reservado para a validação final.
+Os notebooks estão em `notebooks/`. A numeração segue a progressão das entregas; os notebooks 01 e 02 correspondem, respectivamente, à 1.ª e à 2.ª submissões, e o notebook 03 permite validar todos os modelos treinados.
 
 | Notebook | Conteúdo |
 |---|---|
 | `01_primeira_submissao.ipynb` | **1.ª submissão:** selecção limitada a Regressão Logística NumPy e BiLSTM PyTorch |
-| `02_analise_e_treino_numpy.ipynb` | Análise de dados e treino dos modelos NumPy |
-| `03_treino_pytorch_e_submissao.ipynb` | Treino PyTorch e geração de previsões |
-| `04_tarefa4_avaliacao.ipynb` | Avaliação no dataset2 |
-| `05_validacao_modelo.ipynb` | Validação final: selecção de qualquer dataset e modelo treinado |
-| `06_executar_tudo.ipynb` | Pipeline completo de apoio (preparar → treinar → prever → avaliar) |
+| `02_segunda_submissao.ipynb` | **2.ª submissão:** selecção limitada a DNN NumPy e BoW PyTorch |
+| `03_validacao_todos_modelos.ipynb` | Validação: selecção de qualquer dataset e modelo treinado |
+| `04_analise_e_treino_numpy.ipynb` | Análise de dados e treino dos modelos NumPy |
+| `05_treino_pytorch_e_submissao.ipynb` | Treino PyTorch e geração de previsões |
+| `06_tarefa4_avaliacao.ipynb` | Avaliação no dataset2 |
+| `07_executar_tudo.ipynb` | Pipeline completo de apoio (preparar → treinar → prever → avaliar) |
 
 Existem ainda notebooks auxiliares em `data/` (preparação e download de
 datasets) e em `docs/` (`gerar_relatorio.ipynb` gera o relatório com as métricas

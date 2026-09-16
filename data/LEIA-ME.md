@@ -9,7 +9,7 @@ Gerados por `python -m codigo.preparar` a partir dos ficheiros em `dataset1/`.
 
 ## Uso na 1.ª submissão
 
-O ficheiro entregue ao notebook `notebooks/01_primeira_submissao.ipynb` deve ter as colunas `id` e `text`. Os rótulos não são necessários para a submissão externa; se existir uma coluna `label` com `human` e `ai`, o notebook mostra também as métricas de validação. O notebook grava o resultado em `resultados/` sem alterar o CSV de origem.
+O ficheiro entregue aos notebooks de submissão (`notebooks/01_primeira_submissao.ipynb` ou `notebooks/02_segunda_submissao.ipynb`) deve ter as colunas `id` e `text`. Os rótulos não são necessários para a submissão externa; se existir uma coluna `label` com `human` e `ai`, o notebook mostra também as métricas de validação. O notebook grava o resultado em `resultados/` sem alterar o CSV de origem.
 
 ## Datasets externos recomendados (Tarefa 1)
 
