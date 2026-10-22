@@ -1,6 +1,6 @@
-# Detecção de Texto Gerado por IA
+# Distinção entre Textos Humanos e Gerados por IA: Uma Abordagem de Machine Learning e Deep Learning
 
-# AI vs Human Text Classification
+## Distinguishing Human-Written and AI-Generated Text: A Machine Learning and Deep Learning Approach
 
 **UNIVERSIDADE KATYAVALA BWILA**
 
@@ -27,6 +27,8 @@
 Trabalho prático desenvolvido pelo Grupo nº 4 no âmbito da unidade curricular de Aprendizagem Profunda. O projecto estuda modelos de aprendizagem automática que distinguem texto gerado por sistemas de inteligência artificial de texto escrito por humanos, numa classificação binária (`ai` / `human`) para a língua inglesa.
 
 
+**Relatório final:** disponível em `documents/relatorio_final.pdf` e `documents/relatorio_final.docx`.
+
 ## Estrutura do projecto
 
 ```
@@ -41,6 +43,8 @@ trabalho/
 │   ├── modelos_torch.py   # Modelos PyTorch (BoW, BiLSTM, Transformer)
 │   ├── treinar_numpy.py   # Treino dos modelos NumPy
 │   ├── treinar_torch.py   # Treino dos modelos PyTorch
+│   ├── modelos_llm.py     # Abordagem extra: LLMs (zero-shot, few-shot, RAG)
+│   ├── prever_llm.py      # Prever/avaliar com LLM via API (chave gratuita)
 │   ├── prever.py          # Gerar previsões para submissão
 │   ├── preparar.py        # Preparar datasets do professor
 │   ├── descarregar_dataset.py  # Download de datasets externos
@@ -48,6 +52,7 @@ trabalho/
 │   └── avaliar.py         # Avaliação externa (dataset2)
 ├── models/                # Pesos treinados e métricas
 ├── notebooks/             # Jupyter notebooks
+├── documents/             # Relatório final (PDF e DOCX)
 └── resultados/            # CSVs de submissão
 ```
 
@@ -114,13 +119,30 @@ Os notebooks estão em `notebooks/`. A numeração segue a progressão das entre
 | `05_treino_pytorch_e_submissao.ipynb` | Treino PyTorch e geração de previsões |
 | `06_tarefa4_avaliacao.ipynb` | Avaliação no dataset2 |
 | `07_executar_tudo.ipynb` | Pipeline completo de apoio (preparar → treinar → prever → avaliar) |
+| `08_llm_abordagens_avancadas.ipynb` | Abordagem extra: LLMs (zero-shot, few-shot e RAG) com API gratuita |
 
 Existem ainda notebooks auxiliares em `data/` (preparação e download de
-datasets) e em `docs/` (`gerar_relatorio.ipynb` gera o relatório com as métricas
-e gráficos).
+datasets).
 
 ## Dependências
 
 ```
-numpy, pandas, torch, matplotlib, jupyter, ipywidgets, ipyfilechooser, datasets
+numpy, pandas, torch, matplotlib, jupyter, ipywidgets, ipyfilechooser, datasets, openai
+```
+
+## Abordagem extra — LLMs (opcional)
+
+O notebook `08_llm_abordagens_avancadas.ipynb` usa um LLM **sem treino** para a
+classificação `human` vs `ai`, com estratégias de **zero-shot**, **few-shot** e
+um esquema inspirado em **RAG** (demonstrações recuperadas por TF-IDF). Segue a
+prática 6 da Aula 7 e usa o nível gratuito da API do Groq (LLaMA 3.3 70B):
+obtenha a chave em https://console.groq.com e defina a variável `GROQ_API_KEY`.
+
+```bash
+# Avaliar uma estratégia no dataset2 (30 linhas para poupar o nível gratuito)
+python -m codigo.prever_llm --data data/dataset2_validacao.csv --estrategia zero-shot --max 30
+
+# Gerar submissão (CSV sem rótulos) com few-shot
+python -m codigo.prever_llm --data data/exemplo_submissao.csv --estrategia few-shot \
+    --exemplos data/dataset_unificado.csv --output resultados/predicoes_llm.csv
 ```

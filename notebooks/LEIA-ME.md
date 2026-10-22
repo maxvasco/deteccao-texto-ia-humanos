@@ -13,6 +13,7 @@ Execução interactiva do projecto, célula a célula.
 | 5 | `05_treino_pytorch_e_submissao.ipynb` | Comparação de modelos PyTorch e submissões posteriores |
 | 6 | `06_tarefa4_avaliacao.ipynb` | Avaliação externa no dataset2 |
 | 7 | `07_executar_tudo.ipynb` | Pipeline completo de apoio: preparar → treinar → prever → avaliar |
+| 8 | `08_llm_abordagens_avancadas.ipynb` | Abordagem extra: LLMs (zero-shot, few-shot e RAG) com API gratuita |
 
 ## Como preparar a 1.ª submissão
 

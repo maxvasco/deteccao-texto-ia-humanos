@@ -1,0 +1,27 @@
+{
+  "n": {
+    "zero-shot": 30,
+    "few-shot": 30,
+    "rag": 30
+  },
+  "accuracy": {
+    "zero-shot": 0.5666666666666667,
+    "few-shot": 0.5666666666666667,
+    "rag": 0.5666666666666667
+  },
+  "precision": {
+    "zero-shot": 0.4,
+    "few-shot": 0.4,
+    "rag": 0.4
+  },
+  "recall": {
+    "zero-shot": 0.6,
+    "few-shot": 0.6,
+    "rag": 0.6
+  },
+  "f1": {
+    "zero-shot": 0.48,
+    "few-shot": 0.48,
+    "rag": 0.48
+  }
+}

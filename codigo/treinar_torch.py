@@ -85,6 +85,7 @@ def treinar_e_guardar(nome, pasta, loader_treino, loader_val, loader_teste,
 
     melhor_perda = float("inf")
     melhores_pesos = None
+    melhores_metricas_val = None
     parado = 0
     history = {"train_acc": [], "train_loss": [], "val_acc": [], "val_loss": []}
 
@@ -110,6 +111,7 @@ def treinar_e_guardar(nome, pasta, loader_treino, loader_val, loader_teste,
         if perda_val < melhor_perda:
             melhor_perda = perda_val
             melhores_pesos = {k: v.cpu().clone() for k, v in modelo.state_dict().items()}
+            melhores_metricas_val = dict(metricas)
             parado = 0
         else:
             parado += 1
@@ -127,7 +129,12 @@ def treinar_e_guardar(nome, pasta, loader_treino, loader_val, loader_teste,
         "vocabulary": vocabulario,
         "max_len": comprimento,
     }, pasta / "model.pt")
-    guardar_json(str(pasta / "metrics.json"), {"test_loss": perda_teste, "test": metricas_teste})
+    guardar_json(str(pasta / "metrics.json"), {
+        "val_loss": melhor_perda,
+        "val": melhores_metricas_val,
+        "test_loss": perda_teste,
+        "test": metricas_teste,
+    })
     guardar_json(str(pasta / "history.json"), history)
     desenhar_curvas(history, pasta / "learning_curves.png")
     print(f"\nMétricas de teste ({nome}):")
