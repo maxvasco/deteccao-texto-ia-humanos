@@ -108,10 +108,11 @@ Abra `notebooks/02_segunda_submissao.ipynb`, execute as células pela ordem apre
 
 ## Notebooks
 
-Os notebooks estão em `notebooks/`. A numeração segue a progressão das entregas; os notebooks 01 e 02 correspondem, respectivamente, à 1.ª e à 2.ª submissões, e o notebook 03 permite validar todos os modelos treinados.
+Os notebooks estão em `notebooks/`. O notebook 00 prepara datasets; os notebooks 01 e 02 correspondem, respectivamente, à 1.ª e à 2.ª submissões, e o notebook 03 permite validar todos os modelos treinados.
 
 | Notebook | Conteúdo |
 |---|---|
+| `00_preparar_dataset_interactivo.ipynb` | Prepara??o interactiva de CSVs com ou sem `label` para `data/` |
 | `01_primeira_submissao.ipynb` | **1.ª submissão:** selecção limitada a Regressão Logística NumPy e BiLSTM PyTorch |
 | `02_segunda_submissao.ipynb` | **2.ª submissão:** selecção limitada a DNN NumPy e BoW PyTorch |
 | `03_validacao_todos_modelos.ipynb` | Validação: selecção de qualquer dataset e modelo treinado |

@@ -7,6 +7,8 @@
 
 Gerados por `python -m codigo.preparar` a partir dos ficheiros em `dataset1/`.
 
+Para preparar um CSV escolhido em `dataset1/` ou noutra pasta, use `notebooks/00_preparar_dataset_interactivo.ipynb`. O rótulo `label` é opcional; sem rótulos, o resultado contém `id,text`.
+
 ## Uso na 1.ª submissão
 
 O ficheiro entregue aos notebooks de submissão (`notebooks/01_primeira_submissao.ipynb` ou `notebooks/02_segunda_submissao.ipynb`) deve ter as colunas `id` e `text`. Os rótulos não são necessários para a submissão externa; se existir uma coluna `label` com `human` e `ai`, o notebook mostra também as métricas de validação. O notebook grava o resultado em `resultados/` sem alterar o CSV de origem.

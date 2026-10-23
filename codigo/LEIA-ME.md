@@ -20,6 +20,10 @@ Do mais básico ao mais alto nível:
 
 ## Sequência típica de execução
 
+### Preparar datasets
+
+Para seleccionar um CSV da pasta `dataset1/` ou de outra localização, abra `notebooks/00_preparar_dataset_interactivo.ipynb`. O notebook grava o dataset preparado em `data/` e aceita ficheiros com ou sem a coluna `label`.
+
 ### 1.ª submissão
 
 O enunciado pede dois modelos nesta fase, incluindo um de implementação própria. Para gerar os pesos usados por `notebooks/01_primeira_submissao.ipynb`, execute os passos de preparação abaixo e treine apenas a Regressão Logística NumPy e a BiLSTM PyTorch:

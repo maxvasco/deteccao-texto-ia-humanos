@@ -49,3 +49,7 @@ O comando cria as pastas `models/torch_bow`, `models/torch_bilstm` e
 3. Explorar os restantes para análise detalhada e gráficos
 
 > Os treinos longos são feitos pelos scripts `.py` (via `!python -m codigo.XXX`). Os notebooks servem para análise e visualização.
+
+## Preparar datasets do professor
+
+Abra `00_preparar_dataset_interactivo.ipynb`, seleccione um CSV da pasta `dataset1/` ou de outra localização, indique o nome do CSV e clique em **Preparar dataset**. O ficheiro será criado em `data/`. O mesmo pode ser feito pela linha de comandos, por exemplo: `python -m codigo.preparar --dataset dataset1 --saida meu_dataset.csv`.
