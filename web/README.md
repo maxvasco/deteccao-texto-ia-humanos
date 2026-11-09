@@ -84,6 +84,7 @@ npm run dev
 ### Funcionalidades transversais
 
 - Tema claro/escuro com persistência local
+- Menu lateral colapsável: alterna entre etiquetas completas e apenas ícones, com a preferência guardada
 - Paleta de comandos (`Ctrl/⌘ + K`) com pesquisa em modelos, datasets, notebooks e documentação
 - Sidebar responsiva com scrim, topbar com breadcrumbs e estado da API/inferência
 - Exportação CSV que respeita a pesquisa e o filtro activos

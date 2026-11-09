@@ -12,6 +12,8 @@ import {
   Layers,
   Menu,
   Moon,
+  PanelLeftClose,
+  PanelLeftOpen,
   Presentation,
   Sun,
   X,
@@ -64,6 +66,8 @@ const CRUMB_LABELS: Record<string, string> = {
   sobre: 'Sobre',
 }
 
+const SIDEBAR_COLLAPSED_KEY = 'detectai.sidebar.collapsed'
+
 function prettySegment(segment: string): string {
   if (MODEL_NAMES[segment]) return MODEL_NAMES[segment]
   if (NOTEBOOK_NAMES[segment]) return NOTEBOOK_NAMES[segment]
@@ -74,6 +78,13 @@ function prettySegment(segment: string): string {
 export function AppShell() {
   const [searchOpen, setSearchOpen] = useState(false)
   const [menuOpen, setMenuOpen] = useState(false)
+  const [sidebarCollapsed, setSidebarCollapsed] = useState(() => {
+    try {
+      return window.localStorage.getItem(SIDEBAR_COLLAPSED_KEY) === '1'
+    } catch {
+      return false
+    }
+  })
   const [health, setHealth] = useState<Health | null>(null)
   const [healthError, setHealthError] = useState(false)
   const { theme, toggle } = useTheme()
@@ -84,6 +95,14 @@ export function AppShell() {
   useEffect(() => {
     setMenuOpen(false)
   }, [location.pathname])
+
+  useEffect(() => {
+    try {
+      window.localStorage.setItem(SIDEBAR_COLLAPSED_KEY, sidebarCollapsed ? '1' : '0')
+    } catch {
+      /* localStorage indisponível */
+    }
+  }, [sidebarCollapsed])
 
   useEffect(() => {
     let active = true
@@ -125,22 +144,37 @@ export function AppShell() {
   const apiReady = Boolean(health?.ok) && !healthError
 
   return (
-    <div className="app-shell">
+    <div className={`app-shell${sidebarCollapsed ? ' sidebar-collapsed' : ''}`}>
       <div className={`sidebar-scrim${menuOpen ? ' open' : ''}`} onClick={() => setMenuOpen(false)} />
 
-      <aside className={`sidebar${menuOpen ? ' open' : ''}`} aria-label="Navegação principal">
-        <Link to="/" className="sidebar-brand" onClick={() => setMenuOpen(false)}>
-          <span className="brand-mark" aria-hidden="true">
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
-              <path d="M4 16c3.2 0 3.2-8 6.4-8s3.2 8 6.4 8 3.2-8 6.4-8" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" opacity="0.95" />
-              <circle cx="4" cy="16" r="1.4" fill="currentColor" />
-            </svg>
-          </span>
-          <span className="brand-text">
-            <span className="brand-name">DetectAI</span>
-            <span className="brand-sub">Interactive Lab</span>
-          </span>
-        </Link>
+      <aside
+        className={`sidebar${menuOpen ? ' open' : ''}${sidebarCollapsed ? ' collapsed' : ''}`}
+        aria-label="Navegação principal"
+      >
+        <div className="sidebar-head">
+          <Link to="/" className="sidebar-brand" onClick={() => setMenuOpen(false)} aria-label="DetectAI Lab — início">
+            <span className="brand-mark" aria-hidden="true">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
+                <path d="M4 16c3.2 0 3.2-8 6.4-8s3.2 8 6.4 8 3.2-8 6.4-8" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" opacity="0.95" />
+                <circle cx="4" cy="16" r="1.4" fill="currentColor" />
+              </svg>
+            </span>
+            <span className="brand-text">
+              <span className="brand-name">DetectAI</span>
+              <span className="brand-sub">Interactive Lab</span>
+            </span>
+          </Link>
+          <button
+            type="button"
+            className="sidebar-toggle"
+            onClick={() => setSidebarCollapsed((value) => !value)}
+            aria-label={sidebarCollapsed ? 'Expandir menu lateral' : 'Recolher menu lateral'}
+            aria-expanded={!sidebarCollapsed}
+            title={sidebarCollapsed ? 'Expandir menu lateral' : 'Recolher menu lateral'}
+          >
+            {sidebarCollapsed ? <PanelLeftOpen /> : <PanelLeftClose />}
+          </button>
+        </div>
 
         <nav className="sidebar-nav">
           {NAV.map((group) => (
@@ -154,31 +188,49 @@ export function AppShell() {
                     to={item.to}
                     end={item.to === '/'}
                     className={({ isActive }) => `nav-item${isActive ? ' active' : ''}`}
+                    aria-label={item.label}
+                    title={sidebarCollapsed ? item.label : undefined}
                   >
                     <Icon />
-                    {item.label}
+                    <span className="nav-label">{item.label}</span>
                   </NavLink>
                 )
               })}
             </div>
           ))}
           <div className="nav-section">Projecto</div>
-          <NavLink to="/sobre" className={({ isActive }) => `nav-item${isActive ? ' active' : ''}`}>
+          <NavLink
+            to="/sobre"
+            className={({ isActive }) => `nav-item${isActive ? ' active' : ''}`}
+            aria-label="Sobre"
+            title={sidebarCollapsed ? 'Sobre' : undefined}
+          >
             <Info />
-            Sobre
+            <span className="nav-label">Sobre</span>
           </NavLink>
         </nav>
 
-        <div className="status-card">
+        <div
+          className="status-card"
+          title={
+            apiReady
+              ? 'Projecto ligado'
+              : healthError
+                ? 'API indisponível'
+                : 'A ligar à API…'
+          }
+        >
           <div className="status-line">
             <span className={`status-dot ${apiReady ? 'online' : healthError ? '' : 'busy'}`} />
-            {apiReady ? 'Projecto ligado' : healthError ? 'API indisponível' : 'A ligar à API…'}
+            <span className="status-label">
+              {apiReady ? 'Projecto ligado' : healthError ? 'API indisponível' : 'A ligar à API…'}
+            </span>
           </div>
           <div className="status-path">
             {health?.project.projectDir || (healthError ? 'Inicie o servidor com npm run dev' : 'a ler o projecto…')}
           </div>
           {health?.inference?.ready ? (
-            <div className="text-xs muted" style={{ marginTop: 6 }}>
+            <div className="status-extra text-xs muted" style={{ marginTop: 6 }}>
               Inferência pronta · {(health.inference.models || []).length} modelos
             </div>
           ) : null}
