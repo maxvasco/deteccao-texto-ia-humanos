@@ -28,6 +28,10 @@ Podem ser usados para aumentar o conjunto de treino:
 - https://github.com/mbzuai-nlp/M4
 - https://huggingface.co/collections/byteprobe/ai-generated-text-detection
 
+## Descarregamento interactivo por dominio
+
+Use `descarregar_dataset_interactivo.ipynb` para escolher uma fonte por dominio (incluindo abstracts cientificos), definir o nome do CSV e descarregar ate ao limite indicado. O notebook normaliza as fontes suportadas para `id,text,label` e documenta as fontes que exigem credenciais ou adaptacao manual.
+
 ## Como descarregar
 
 ```bash
@@ -35,6 +39,10 @@ python -m codigo.descarregar_dataset --nome silentone0725/ai-human-text-detectio
 ```
 
 O dataset será convertido automaticamente para o formato `id,text,label`.
+
+## Unificacao interactiva
+
+Use `unificar_datasets_interactivo.ipynb` para seleccionar tres ou mais CSVs com `text` e `label`, remover duplicados, normalizar labels e equilibrar classes antes de guardar o novo dataset.
 
 ## Dataset unificado
 
