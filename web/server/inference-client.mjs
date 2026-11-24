@@ -140,9 +140,9 @@ function spawnWorker() {
   return starting
 }
 
-export async function requestInference({ texts, models: requested, timeoutMs = 120_000 }) {
-  await spawnWorker()
-  if (!child || !ready) throw new Error(lastError || 'Serviço de inferência indisponível')
+const INFERENCE_CHUNK_SIZE = 500
+
+function sendInference({ texts, models: requested, timeoutMs }) {
   const id = `req-${++sequence}-${Date.now()}`
   return new Promise((resolve, reject) => {
     const timer = setTimeout(() => {
@@ -158,6 +158,50 @@ export async function requestInference({ texts, models: requested, timeoutMs = 1
       reject(error)
     })
   })
+}
+
+export async function requestInference({ texts, models: requested, timeoutMs = 120_000 }) {
+  await spawnWorker()
+  if (!child || !ready) throw new Error(lastError || 'Serviço de inferência indisponível')
+  const modelIds = requested?.length ? requested : models
+  if (texts.length <= INFERENCE_CHUNK_SIZE) {
+    return sendInference({ texts, models: modelIds, timeoutMs })
+  }
+
+  const started = Date.now()
+  const results = {}
+  const errors = new Map()
+  for (let index = 0; index < texts.length; index += INFERENCE_CHUNK_SIZE) {
+    const chunk = texts.slice(index, index + INFERENCE_CHUNK_SIZE)
+    const payload = await sendInference({ texts: chunk, models: modelIds, timeoutMs })
+    for (const modelId of modelIds) {
+      const result = payload.results?.[modelId]
+      if (!result) throw new Error(`O modelo ${modelId} não devolveu previsões.`)
+      if (result.error) {
+        errors.set(modelId, result.error)
+        continue
+      }
+      const merged = results[modelId] || { probabilities: [], labels: [], explanations: null }
+      merged.probabilities.push(...(result.probabilities || []))
+      merged.labels.push(...(result.labels || []))
+      if (!merged.explanations && result.explanations) merged.explanations = result.explanations
+      results[modelId] = merged
+    }
+  }
+  for (const [modelId, error] of errors) results[modelId] = { error }
+  for (const modelId of modelIds) {
+    const result = results[modelId]
+    if (result && !result.error && result.probabilities.length !== texts.length) {
+      throw new Error(`O modelo ${modelId} devolveu ${result.probabilities.length} previsões para ${texts.length} textos.`)
+    }
+  }
+  return {
+    ok: true,
+    models: modelIds,
+    count: texts.length,
+    results,
+    elapsed_ms: Date.now() - started,
+  }
 }
 
 export function inferenceStatus() {

@@ -103,13 +103,25 @@ A rota `/apresentacao` transforma o guia de 15 minutos num deck navegável:
 - **Código e métricas reais**: os excertos vêm dos notebooks e os valores são lidos de `/api/overview`; nada é fixado no frontend.
 - **Acessibilidade**: suporte a `prefers-reduced-motion`, foco visível e atalhos documentados numa ajuda integrada.
 
+#### Versão PowerPoint
+
+O mesmo deck tem uma versão `.pptx` em [`../apresentacao_detectai.pptx`](../apresentacao_detectai.pptx), com os nove slides, notas do orador, métricas reais, excertos de código e os gráficos estáticos equivalentes aos widgets da página.
+
+Para a regenerar depois de alterar os dados ou o conteúdo:
+
+```bash
+python scripts/build_presentation_pptx.py
+```
+
+O script usa `python-pptx` (`pip install python-pptx`) e escreve sempre o ficheiro na raiz de `trabalho/`. Não altera dados, modelos nem documentação do projecto.
+
 ### Notebooks de dados (D1–D4)
 
 Além dos oito notebooks de modelação, a aplicação lê e converte os quatro notebooks interactivos de [`../data`](../data):
 
 | ID | Notebook | Laboratório na web |
 | --- | --- | --- |
-| `data--descarregar_dataset` | `descarregar_dataset.ipynb` | Escolha de fonte e domínio, limite de linhas, amostra local, comando `codigo.descarregar_dataset` e descarga real do CSV |
+| `data--descarregar_dataset` | `descarregar_dataset.ipynb` | Escolha de fonte e domínio, amostra local, comando `codigo.descarregar_dataset` e descarga real do CSV |
 | `data--descarregar_dataset_interactivo` | `descarregar_dataset_interactivo.ipynb` | Formulário fiel ao D2: seis fontes, filtro por domínio, `config`/`split`/`adaptador`, snippet `load_dataset`, ligação **Abrir página da fonte**, descarga real e pré-visualização `id,text,label` |
 | `data--preparar_dados` | `preparar_dados.ipynb` | Pipeline em três etapas (professor → externo → unificado) com os totais reais |
 | `data--unificar_datasets_interactivo` | `unificar_datasets_interactivo.ipynb` | Selecção de 3–5 CSV, remoção de duplicados, equilíbrio de classes e amostra `UNI-######` |
@@ -120,7 +132,7 @@ Os laboratórios **D1 e D2 têm descarga real**: o servidor consulta o Hugging F
 
 - **Fontes**: as seis fontes do D2 (abstracts, OpenTuringBench notícias/ensaios, Pile, dmitva e HC3) e a fonte `silentone` usada pelo D1.
 - **Formato**: `id,text,label`, com IDs `EXT-000001…`; textos emparelhados geram duas linhas e os duplicados `texto+rótulo` são removidos, como no notebook.
-- **Limites**: 1 a 10 000 linhas, com presets de 500 a 10 000. O limite aplica-se às linhas resultantes.
+- **Quantidade de linhas editável**: o campo **Linhas** aceita qualquer número positivo; deixando-o vazio, a descarga percorre todas as linhas disponíveis da fonte. Os duplicados são removidos antes de gravar e o tempo depende do tamanho da fonte.
 - **Armazenamento**: os CSV ficam em `web/downloads/` (ignorado pelo Git) e são servidos por `GET /api/downloads/:id/file`; o botão **Descarregar ficheiro** guarda-os no computador. Os dados e modelos do projecto continuam intocados.
 - **Nomes**: se o ficheiro já existir, a API responde `409` com um nome alternativo sugerido; a opção **Substituir** permite reescrever.
 - **OpenTuringBench**: a versão pública actual só expõe textos gerados pelos sete modelos abertos; a interface avisa quando a amostra obtida tem uma única classe.
@@ -131,7 +143,7 @@ No modo **Sobre um dataset**, além dos seis conjuntos do projecto, a opção **
 
 - **Formatos**: CSV/TSV (detecção automática de `,`, `;`, tab ou `|`), JSON, JSONL/NDJSON e TXT (uma linha por texto).
 - **Colunas**: uma coluna de texto (`text`, `texto`, `content`, `body`, …) e, opcionalmente, `label` (`human`/`ai` e sinónimos como `generated`, `machine`, `real`).
-- **Limites**: 12 MB por ficheiro e até 50 textos classificados por pedido.
+- **Quantidade editável**: o campo **Textos** aceita qualquer número positivo; deixando-o vazio, todos os textos são classificados. O ficheiro está limitado a 12 MB e a inferência corre em lotes internos de 500 para o worker.
 - **Privacidade**: o ficheiro é enviado ao backend, analisado e classificado **em memória**; não é copiado nem guardado no projecto.
 - Se existir `label`, a exactidão é calculada; se não existir, a coluna “Real” fica vazia.
 

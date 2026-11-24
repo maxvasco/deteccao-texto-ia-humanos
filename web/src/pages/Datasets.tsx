@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import {
   ArrowDown,
@@ -17,7 +17,7 @@ import {
 } from 'lucide-react'
 import { api } from '../lib/api'
 import { useAsync, useDebounced } from '../lib/hooks'
-import { formatBytes, formatMetric, formatNumber, formatPercent, labelName, truncate } from '../lib/format'
+import { formatBytes, formatNumber, formatPercent, labelName, truncate } from '../lib/format'
 import { SORT_OPTIONS } from '../lib/constants'
 import {
   Badge,
@@ -63,7 +63,12 @@ export function Datasets() {
   const [sort, setSort] = useState('index')
   const [dir, setDir] = useState<'asc' | 'desc'>('asc')
   const [page, setPage] = useState(1)
-  const [pageSize, setPageSize] = useState(25)
+  const [pageSizeInput, setPageSizeInput] = useState('25')
+  const parsedPageSize = Number(pageSizeInput)
+  const pageSize =
+    pageSizeInput.trim() && Number.isFinite(parsedPageSize) && parsedPageSize >= 1
+      ? Math.floor(parsedPageSize)
+      : 25
   const [columns, setColumns] = useState<VisibleColumns>(DEFAULT_COLUMNS)
   const [columnMenu, setColumnMenu] = useState(false)
   const [activeRow, setActiveRow] = useState<DataRow | null>(null)
@@ -183,7 +188,16 @@ export function Datasets() {
 
       {list.error === null && dataset?.available === false ? (
         <div style={{ marginTop: 18 }}>
-          <EmptyState title="Dataset indisponível" description={dataset.error} icon={<Database />} />
+          <EmptyState
+            title="Dataset indisponível"
+            description={dataset.error || 'O ficheiro não foi lido. Tente novamente ou escolha outro dataset.'}
+            icon={<Database />}
+            action={
+              <button type="button" className="btn btn-outline btn-sm" onClick={list.reload}>
+                Tentar novamente
+              </button>
+            }
+          />
         </div>
       ) : null}
 
@@ -271,17 +285,19 @@ export function Datasets() {
               </div>
               <div className="row" style={{ gap: 7 }}>
                 <span className="text-xs muted nowrap">Por página</span>
-                <select
-                  className="select input-sm"
-                  value={pageSize}
-                  onChange={(event) => setPageSize(Number(event.target.value))}
+                <input
+                  className="input input-sm"
+                  type="number"
+                  min={1}
+                  step={1}
+                  inputMode="numeric"
+                  placeholder="25"
+                  value={pageSizeInput}
+                  onChange={(event) => setPageSizeInput(event.target.value)}
                   style={{ width: 76 }}
                   aria-label="Resultados por página"
-                >
-                  {[10, 25, 50, 100].map((size) => (
-                    <option key={size} value={size}>{size}</option>
-                  ))}
-                </select>
+                  title="Indique quantas linhas mostrar por página"
+                />
               </div>
             </div>
 

@@ -79,7 +79,7 @@ export function Notebooks() {
       <PageHeader
         eyebrow="Aprender"
         title="Do notebook à página"
-        lead="Todos os notebooks do projecto — incluindo os de preparação de dados em data/ — foram convertidos em páginas navegáveis, com o código, as saídas reais e um laboratório interactivo que usa os modelos e os dados do trabalho."
+        lead="Todos os notebooks do projecto, incluindo os de preparação de dados em data/, foram convertidos em páginas navegáveis. Cada página mostra o código, as saídas reais e um laboratório que usa os modelos e os dados do trabalho."
         actions={<Link to="/documentacao" className="btn btn-outline"><BookOpen /> Ler o relatório</Link>}
       />
 

@@ -7,8 +7,6 @@ const INDEX_FILE = path.join(DOWNLOADS_DIR, '.index.json')
 const CACHE_DIR = path.join(WEB_DIR, '.cache', 'huggingface')
 const ROWS_ENDPOINT = 'https://datasets-server.huggingface.co/rows'
 const PAGE_SIZE = 100
-const MAX_LIMIT = 10_000
-const PRESETS = [500, 1000, 2000, 5000, 10000]
 
 export const DOWNLOAD_SOURCES = [
   {
@@ -227,7 +225,7 @@ async function fetchViewerPage(source, offset) {
   return response.json()
 }
 
-async function collectFromViewer(source, limit) {
+async function collectFromViewer(source, target) {
   const convert = ADAPTERS[source.adapter]
   if (!convert) throw new DownloadError(`Adaptador desconhecido: ${source.adapter}`, 500)
   const lines = []
@@ -235,7 +233,7 @@ async function collectFromViewer(source, limit) {
   let total = null
   let pages = 0
 
-  while (lines.length < limit) {
+  while (lines.length < target) {
     const data = await fetchViewerPage(source, offset)
     pages += 1
     total = Number.isFinite(Number(data.num_rows_total)) ? Number(data.num_rows_total) : total
@@ -244,13 +242,12 @@ async function collectFromViewer(source, limit) {
     for (const item of rows) {
       for (const line of convert(item.row || {})) {
         lines.push(line)
-        if (lines.length >= limit) break
+        if (lines.length >= target) break
       }
-      if (lines.length >= limit) break
+      if (lines.length >= target) break
     }
     offset += rows.length
     if (total !== null && offset >= total) break
-    if (pages >= 400) break
   }
 
   if (!lines.length) {
@@ -291,7 +288,7 @@ async function fetchRawJson(source) {
   return cachePath
 }
 
-async function collectFromRaw(source, limit) {
+async function collectFromRaw(source, target) {
   const convert = ADAPTERS[source.adapter]
   const cachePath = await fetchRawJson(source)
   let data
@@ -305,9 +302,9 @@ async function collectFromRaw(source, limit) {
   for (const row of data) {
     for (const line of convert(row || {})) {
       lines.push(line)
-      if (lines.length >= limit) break
+      if (lines.length >= target) break
     }
-    if (lines.length >= limit) break
+    if (lines.length >= target) break
   }
   if (!lines.length) throw new DownloadError('A fonte não produziu textos reconhecíveis.', 502)
   return { lines, pages: 1, offset: data.length, total: data.length }
@@ -390,8 +387,6 @@ export function downloadSourcesPayload() {
     sources: DOWNLOAD_SOURCES,
     domains: DOWNLOAD_DOMAINS,
     directory: DOWNLOADS_DIR,
-    maxLimit: MAX_LIMIT,
-    presets: PRESETS,
     recent: listDownloads().slice(0, 8),
   }
 }
@@ -404,11 +399,12 @@ export function listDownloads() {
     .map((entry) => ({ ...entry, url: `/api/downloads/${encodeURIComponent(entry.id)}/file` }))
 }
 
-export async function downloadDataset({ sourceId, limit = 2000, filename, overwrite = false }) {
+export async function downloadDataset({ sourceId, limit, filename, overwrite = false }) {
   const source = DOWNLOAD_SOURCES.find((item) => item.id === sourceId)
   if (!source) throw new DownloadError('Fonte desconhecida.', 400)
 
-  const count = Math.min(Math.max(Number(limit) || 2000, 1), MAX_LIMIT)
+  const requested = Number(limit)
+  const target = Number.isFinite(requested) && requested > 0 ? Math.floor(requested) : Infinity
   const name = safeFilename(filename, source.output)
   const destination = path.join(DOWNLOADS_DIR, name)
   fs.mkdirSync(DOWNLOADS_DIR, { recursive: true })
@@ -420,10 +416,8 @@ export async function downloadDataset({ sourceId, limit = 2000, filename, overwr
   }
 
   const started = Date.now()
-  const collected = source.rawFile
-    ? await collectFromRaw(source, count)
-    : await collectFromViewer(source, count)
-  const unique = dedupe(collected.lines).slice(0, count)
+  const collected = source.rawFile ? await collectFromRaw(source, target) : await collectFromViewer(source, target)
+  const unique = dedupe(collected.lines).slice(0, target)
   const rows = unique.map((row, index) => ({
     id: `EXT-${String(index + 1).padStart(6, '0')}`,
     text: row.text,

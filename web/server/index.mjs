@@ -148,7 +148,7 @@ app.get('/api/downloads', wrap((req, res) => {
 }))
 
 app.post('/api/downloads', wrap(async (req, res) => {
-  const { source: sourceId, limit = 2000, filename, overwrite = false } = req.body || {}
+  const { source: sourceId, limit, filename, overwrite = false } = req.body || {}
   const download = await downloadDataset({ sourceId, limit, filename, overwrite: Boolean(overwrite) })
   res.json({ ok: true, download })
 }))
@@ -226,12 +226,17 @@ app.post('/api/predict', wrap(async (req, res) => {
 }))
 
 app.post('/api/evaluate', wrap(async (req, res) => {
-  const { dataset: datasetId, model: modelId, limit = 500 } = req.body || {}
+  const { dataset: datasetId, model: modelId, limit } = req.body || {}
   const loaded = loadDataset(datasetId)
   if (!loaded.stats.hasLabels) return res.status(400).json({ error: 'O dataset não tem rótulos para avaliação.' })
   const allowed = loadModels().map((model) => model.id)
   if (!allowed.includes(modelId)) return res.status(400).json({ error: 'Modelo inválido.' })
-  const rows = loaded.rows.filter((row) => row.label).slice(0, Math.min(Number(limit) || 500, 1000))
+  const labeled = loaded.rows.filter((row) => row.label)
+  const requested = Number(limit)
+  const rows =
+    Number.isFinite(requested) && requested > 0
+      ? labeled.slice(0, Math.floor(requested))
+      : labeled
   const payload = await requestInference({ texts: rows.map((row) => row.text), models: [modelId] })
   const probabilities = payload.results[modelId]?.probabilities
   if (!probabilities) {
@@ -254,13 +259,17 @@ app.post('/api/evaluate', wrap(async (req, res) => {
 }))
 
 app.post('/api/classify-dataset', wrap(async (req, res) => {
-  const { dataset: datasetId, model: modelId, limit = 10, offset = 0 } = req.body || {}
+  const { dataset: datasetId, model: modelId, limit, offset = 0 } = req.body || {}
   const loaded = loadDataset(datasetId)
   const allowed = loadModels().map((model) => model.id)
   if (!allowed.includes(modelId)) return res.status(400).json({ error: 'Modelo inválido.' })
   const start = Math.max(Number(offset) || 0, 0)
-  const count = Math.min(Math.max(Number(limit) || 10, 1), 50)
-  const rows = loaded.rows.slice(start, start + count)
+  const requested = Number(limit)
+  const rows =
+    Number.isFinite(requested) && requested > 0
+      ? loaded.rows.slice(start, start + Math.floor(requested))
+      : loaded.rows.slice(start)
+  if (!rows.length) return res.status(400).json({ error: 'O dataset não tem textos para classificar.' })
   const payload = await requestInference({ texts: rows.map((row) => row.text), models: [modelId] })
   const probabilities = payload.results[modelId]?.probabilities || []
   res.json({
@@ -308,7 +317,7 @@ app.post('/api/parse-dataset', wrap((req, res) => {
 }))
 
 app.post('/api/classify-upload', wrap(async (req, res) => {
-  const { filename = 'dataset.csv', content = '', model: modelId, limit = 10, offset = 0 } = req.body || {}
+  const { filename = 'dataset.csv', content = '', model: modelId, limit, offset = 0 } = req.body || {}
   if (typeof content !== 'string' || !content.trim()) {
     return res.status(400).json({ error: 'Carregue um ficheiro com textos.' })
   }
@@ -324,8 +333,11 @@ app.post('/api/classify-upload', wrap(async (req, res) => {
     return res.status(400).json({ error: error.message })
   }
   const start = Math.max(Number(offset) || 0, 0)
-  const count = Math.min(Math.max(Number(limit) || 10, 1), 50)
-  const rows = parsed.rows.slice(start, start + count)
+  const requested = Number(limit)
+  const rows =
+    Number.isFinite(requested) && requested > 0
+      ? parsed.rows.slice(start, start + Math.floor(requested))
+      : parsed.rows.slice(start)
   if (!rows.length) return res.status(400).json({ error: 'O ficheiro não tem linhas suficientes.' })
   const payload = await requestInference({ texts: rows.map((row) => row.text), models: [modelId] })
   const probabilities = payload.results[modelId]?.probabilities || []

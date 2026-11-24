@@ -47,7 +47,6 @@ export function Dashboard() {
     return <ErrorState message={error || 'Não foi possível carregar a visão geral.'} onRetry={reload} />
   }
 
-  const bestInternal = data.models.find((model) => model.id === data.bestInternal.id)
   const bestExternal = data.models.find((model) => model.id === data.bestExternal.id)
   const totalParams = data.models.reduce((sum, model) => sum + (model.params || 0), 0)
   const sortedByExternal = [...data.models].sort(
@@ -68,9 +67,8 @@ export function Dashboard() {
               Texto humano ou <em>gerado por IA?</em>
             </h1>
             <p className="hero-lead">
-              Um laboratório interactivo construído a partir do projecto final: cinco modelos reais, os seus
-              números, os dados que os treinaram e a possibilidade de os desafiar com texto livre — sem alterar
-              uma única linha do projecto original.
+              Cinco modelos treinados para separar texto humano de texto gerado por IA, com as métricas do
+              projecto e um classificador que corre no navegador.
             </p>
             <div className="hero-actions">
               <Link to="/classificador" className="btn btn-primary btn-lg">
@@ -397,7 +395,7 @@ export function Dashboard() {
             <p className="text-sm muted" style={{ marginTop: 8, maxWidth: '62ch' }}>
               As previsões e métricas desta aplicação são calculadas pelo código e pelos artefactos que vivem em{' '}
               <code className="mono" style={{ fontSize: 11.5 }}>trabalho/</code>. A aplicação lê os ficheiros em tempo
-              real e mantém um processo Python isolado para a inferência — o projecto permanece intocado.
+              real e mantém um processo Python isolado para a inferência. O projecto permanece intocado.
             </p>
           </div>
           <div className="row" style={{ gap: 10, flexWrap: 'wrap', justifyContent: 'flex-end' }}>

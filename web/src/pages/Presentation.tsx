@@ -8,7 +8,6 @@ import {
 } from 'react'
 import { Link } from 'react-router-dom'
 import {
-  ArrowLeft,
   ArrowRight,
   ArrowUpRight,
   BookOpen,
@@ -54,18 +53,14 @@ import { CodeBlock } from '../components/CodeBlock'
 import { ConfusionMatrix } from '../components/charts'
 import { Badge, cn, ErrorState, LoadingBlock } from '../components/ui'
 
-/* -------------------------------------------------------------------------- */
-/*  Conteúdo e metadados                                                      */
-/* -------------------------------------------------------------------------- */
-
 const TOTAL_SECONDS = 15 * 60
 
 type SlideTransition = 'transformer' | 'slide' | 'fade' | 'zoom'
 
 const TRANSITIONS: { id: SlideTransition; label: string; hint: string }[] = [
-  { id: 'transformer', label: 'Transformer', hint: 'Perspectiva 3D + atenção' },
+  { id: 'transformer', label: 'Transformer', hint: 'Perspectiva 3D' },
   { id: 'slide', label: 'Deslizar', hint: 'Entrada lateral' },
-  { id: 'fade', label: 'Fundir', hint: 'Fade com desfoque' },
+  { id: 'fade', label: 'Fundir', hint: 'Entrada por opacidade' },
   { id: 'zoom', label: 'Zoom', hint: 'Aproximação suave' },
 ]
 
@@ -251,10 +246,6 @@ const SLIDES: SlideMeta[] = [
   },
 ]
 
-/* -------------------------------------------------------------------------- */
-/*  Excertos de código reais do projecto                                      */
-/* -------------------------------------------------------------------------- */
-
 const LOGISTIC_CODE = `class RegressaoLogistica:
     def fit(self, X, y):
         self.w = rng.normal(0, 0.01, X.shape[1])
@@ -430,10 +421,6 @@ const PIPELINE = [
   },
 ]
 
-/* -------------------------------------------------------------------------- */
-/*  Componentes auxiliares                                                    */
-/* -------------------------------------------------------------------------- */
-
 function Reveal({
   children,
   delay = 0,
@@ -532,10 +519,6 @@ function formatClock(totalSeconds: number): string {
   const seconds = totalSeconds % 60
   return `${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}`
 }
-
-/* -------------------------------------------------------------------------- */
-/*  Slide 0 · Capa                                                            */
-/* -------------------------------------------------------------------------- */
 
 function CoverSlide({ meta, onStart }: { meta: SlideMeta; onStart: () => void }) {
   return (
@@ -636,10 +619,6 @@ function CoverSlide({ meta, onStart }: { meta: SlideMeta; onStart: () => void })
   )
 }
 
-/* -------------------------------------------------------------------------- */
-/*  Slide 1 · Contexto                                                        */
-/* -------------------------------------------------------------------------- */
-
 function ContextSlide({ meta }: { meta: SlideMeta }) {
   return (
     <SlideFrame meta={meta}>
@@ -709,10 +688,6 @@ function ContextSlide({ meta }: { meta: SlideMeta }) {
     </SlideFrame>
   )
 }
-
-/* -------------------------------------------------------------------------- */
-/*  Slide 2 · Dados                                                           */
-/* -------------------------------------------------------------------------- */
 
 function SourceRow({
   icon,
@@ -862,10 +837,6 @@ function DataSlide({ meta }: { meta: SlideMeta }) {
   )
 }
 
-/* -------------------------------------------------------------------------- */
-/*  Slide 3 · Pipeline                                                       */
-/* -------------------------------------------------------------------------- */
-
 function PipelineSlide({ meta }: { meta: SlideMeta }) {
   const [step, setStep] = useState(0)
   const [playing, setPlaying] = useState(false)
@@ -943,10 +914,6 @@ function PipelineSlide({ meta }: { meta: SlideMeta }) {
     </SlideFrame>
   )
 }
-
-/* -------------------------------------------------------------------------- */
-/*  Slide 4 · NumPy                                                           */
-/* -------------------------------------------------------------------------- */
 
 function NetworkDiagram({ active }: { active: 'logistic' | 'dnn' }) {
   const inputs = [0.8, 0.25, 0.55, 0.12, 0.92]
@@ -1155,10 +1122,6 @@ function NumpySlide({ meta, models }: { meta: SlideMeta; models: ModelSummary[] 
   )
 }
 
-/* -------------------------------------------------------------------------- */
-/*  Slide 5 · PyTorch                                                         */
-/* -------------------------------------------------------------------------- */
-
 function PyTorchSlide({ meta, models }: { meta: SlideMeta; models: ModelSummary[] }) {
   const [arch, setArch] = useState<ArchKey>('bilstm')
   const [tab, setTab] = useState<'model' | 'training'>('model')
@@ -1270,10 +1233,6 @@ function PyTorchSlide({ meta, models }: { meta: SlideMeta; models: ModelSummary[
     </SlideFrame>
   )
 }
-
-/* -------------------------------------------------------------------------- */
-/*  Slide 6 · Resultados                                                      */
-/* -------------------------------------------------------------------------- */
 
 function ResultsSlide({ meta, models }: { meta: SlideMeta; models: ModelSummary[] }) {
   const internal = useMemo(
@@ -1432,10 +1391,6 @@ function ResultsSlide({ meta, models }: { meta: SlideMeta; models: ModelSummary[
   )
 }
 
-/* -------------------------------------------------------------------------- */
-/*  Slide 7 · Conclusão                                                       */
-/* -------------------------------------------------------------------------- */
-
 function ConclusionSlide({ meta, models }: { meta: SlideMeta; models: ModelSummary[] }) {
   const bilstm = models.find((model) => model.id === 'torch_bilstm')
   const transformer = models.find((model) => model.id === 'torch_transformer')
@@ -1510,10 +1465,6 @@ function ConclusionSlide({ meta, models }: { meta: SlideMeta; models: ModelSumma
   )
 }
 
-/* -------------------------------------------------------------------------- */
-/*  Slide 8 · Perguntas                                                       */
-/* -------------------------------------------------------------------------- */
-
 const PROJECT_LINKS = [
   { to: '/modelos', icon: Layers, title: 'Modelos', text: 'métricas e artefactos' },
   { to: '/comparar', icon: GitCompareArrows, title: 'Comparar', text: 'lado a lado' },
@@ -1586,10 +1537,6 @@ function QuestionsSlide({
     </SlideFrame>
   )
 }
-
-/* -------------------------------------------------------------------------- */
-/*  Página                                                                    */
-/* -------------------------------------------------------------------------- */
 
 export function PresentationPage() {
   const deckRef = useRef<HTMLElement>(null)
@@ -1952,7 +1899,6 @@ export function PresentationPage() {
                 className={cn('deck-dot', slideIndex === index && 'active')}
                 onClick={() => go(slideIndex)}
                 aria-selected={slideIndex === index}
-                aria-label={`Ir para ${slide.nav}`}
                 title={`${String(slideIndex + 1).padStart(2, '0')} · ${slide.nav}`}
               >
                 <span className="deck-dot-num">{String(slideIndex + 1).padStart(2, '0')}</span>

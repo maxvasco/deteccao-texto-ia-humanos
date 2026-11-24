@@ -4,6 +4,7 @@ import {
   BarChart,
   CartesianGrid,
   Cell,
+  LabelList,
   Legend,
   Line,
   LineChart,
@@ -67,17 +68,33 @@ export function LeaderboardChart({ models }: { models: ModelSummary[] }) {
 
   return (
     <ResponsiveContainer width="100%" height="100%">
-      <BarChart data={data} margin={{ top: 8, right: 12, bottom: 4, left: -12 }} barGap={4}>
+      <BarChart data={data} margin={{ top: 26, right: 12, bottom: 4, left: -12 }} barGap={4}>
         <CartesianGrid stroke="var(--chart-grid)" strokeDasharray="3 4" vertical={false} />
         <XAxis dataKey="name" tick={axisStyle} axisLine={false} tickLine={false} interval={0} />
         <YAxis domain={[0, 1]} tick={axisStyle} axisLine={false} tickLine={false} width={44} />
         <Tooltip
-          content={<ChartTooltip formatter={(value) => Number(value).toFixed(3)} />}
+          content={<ChartTooltip formatter={(value: number | string) => Number(value).toFixed(3)} />}
           cursor={{ fill: 'color-mix(in srgb, var(--accent) 6%, transparent)' }}
         />
         <Legend wrapperStyle={{ fontSize: 11, fontWeight: 700 }} iconType="circle" iconSize={7} />
-        <Bar dataKey="Interno" fill="var(--chart-1)" radius={[5, 5, 0, 0]} maxBarSize={34} />
-        <Bar dataKey="Externo" fill="var(--chart-2)" radius={[5, 5, 0, 0]} maxBarSize={34} />
+        <Bar dataKey="Interno" fill="var(--chart-1)" radius={[5, 5, 0, 0]} maxBarSize={34} isAnimationActive={false}>
+          <LabelList
+            dataKey="Interno"
+            position="top"
+            offset={4}
+            className="chart-label chart-label-interno"
+            formatter={(value: number | string) => Number(value).toFixed(3)}
+          />
+        </Bar>
+        <Bar dataKey="Externo" fill="var(--chart-2)" radius={[5, 5, 0, 0]} maxBarSize={34} isAnimationActive={false}>
+          <LabelList
+            dataKey="Externo"
+            position="top"
+            offset={18}
+            className="chart-label chart-label-externo"
+            formatter={(value: number | string) => Number(value).toFixed(3)}
+          />
+        </Bar>
       </BarChart>
     </ResponsiveContainer>
   )
@@ -94,14 +111,30 @@ export function ModelMetricsChart({ model }: { model: ModelSummary }) {
   ]
   return (
     <ResponsiveContainer width="100%" height="100%">
-      <BarChart data={data} margin={{ top: 8, right: 12, bottom: 0, left: -14 }} barGap={5}>
+      <BarChart data={data} margin={{ top: 26, right: 12, bottom: 0, left: -14 }} barGap={5}>
         <CartesianGrid stroke="var(--chart-grid)" strokeDasharray="3 4" vertical={false} />
         <XAxis dataKey="metric" tick={axisStyle} axisLine={false} tickLine={false} />
         <YAxis domain={[0, 1]} tick={axisStyle} axisLine={false} tickLine={false} width={40} />
-        <Tooltip content={<ChartTooltip formatter={(value) => Number(value).toFixed(3)} />} cursor={{ fill: 'transparent' }} />
+        <Tooltip content={<ChartTooltip formatter={(value: number | string) => Number(value).toFixed(3)} />} cursor={{ fill: 'transparent' }} />
         <Legend wrapperStyle={{ fontSize: 11, fontWeight: 700 }} iconType="circle" iconSize={7} />
-        <Bar dataKey="Interno" fill="var(--chart-1)" radius={[5, 5, 0, 0]} maxBarSize={28} />
-        <Bar dataKey="Externo" fill="var(--chart-2)" radius={[5, 5, 0, 0]} maxBarSize={28} />
+        <Bar dataKey="Interno" fill="var(--chart-1)" radius={[5, 5, 0, 0]} maxBarSize={28} isAnimationActive={false}>
+          <LabelList
+            dataKey="Interno"
+            position="top"
+            offset={4}
+            className="chart-label chart-label-interno"
+            formatter={(value: number | string) => Number(value).toFixed(3)}
+          />
+        </Bar>
+        <Bar dataKey="Externo" fill="var(--chart-2)" radius={[5, 5, 0, 0]} maxBarSize={28} isAnimationActive={false}>
+          <LabelList
+            dataKey="Externo"
+            position="top"
+            offset={18}
+            className="chart-label chart-label-externo"
+            formatter={(value: number | string) => Number(value).toFixed(3)}
+          />
+        </Bar>
       </BarChart>
     </ResponsiveContainer>
   )
@@ -182,9 +215,13 @@ export function LengthHistogram({ bins }: { bins: HistogramBin[] }) {
     full: `${bin.from.toLocaleString('pt-PT')} – ${bin.to.toLocaleString('pt-PT')} caracteres`,
     Textos: bin.count,
   }))
+  const peakIndex = data.reduce(
+    (best, bin, index) => (bin.Textos > (data[best]?.Textos ?? -1) ? index : best),
+    0,
+  )
   return (
     <ResponsiveContainer width="100%" height="100%">
-      <BarChart data={data} margin={{ top: 8, right: 10, bottom: 0, left: -16 }}>
+      <BarChart data={data} margin={{ top: 24, right: 10, bottom: 0, left: -16 }}>
         <CartesianGrid stroke="var(--chart-grid)" strokeDasharray="3 4" vertical={false} />
         <XAxis dataKey="label" tick={{ ...axisStyle, fontSize: 9.5 }} axisLine={false} tickLine={false} interval="preserveStartEnd" />
         <YAxis tick={axisStyle} axisLine={false} tickLine={false} width={44} />
@@ -197,13 +234,31 @@ export function LengthHistogram({ bins }: { bins: HistogramBin[] }) {
           labelFormatter={() => ''}
           cursor={{ fill: 'color-mix(in srgb, var(--accent) 6%, transparent)' }}
         />
-        <Bar dataKey="Textos" fill="var(--chart-1)" radius={[4, 4, 0, 0]} maxBarSize={26} />
+        <Bar dataKey="Textos" fill="var(--chart-1)" radius={[4, 4, 0, 0]} maxBarSize={26} isAnimationActive={false}>
+          <LabelList
+            dataKey="Textos"
+            position="top"
+            content={(props) => {
+              if (props.index !== peakIndex) return null
+              const box = props.viewBox as { x?: number; y?: number; width?: number } | undefined
+              if (!box || box.x == null || box.y == null || box.width == null) return null
+              return (
+                <text
+                  className="chart-label"
+                  x={box.x + box.width / 2}
+                  y={box.y - 4}
+                  textAnchor="middle"
+                >
+                  {Number(props.value ?? 0).toLocaleString('pt-PT')}
+                </text>
+              )
+            }}
+          />
+        </Bar>
       </BarChart>
     </ResponsiveContainer>
   )
 }
-
-const CONFUSION_LABELS: Record<string, string> = { ai: 'IA', human: 'Humano' }
 
 export function ConfusionMatrix({
   metrics,
@@ -273,7 +328,7 @@ export function ComparisonRadar({
         <PolarGrid stroke="var(--chart-grid)" />
         <PolarAngleAxis dataKey="dimension" tick={{ fontSize: 11, fill: 'var(--chart-axis)', fontWeight: 700 }} />
         <PolarRadiusAxis domain={[0, 1]} tick={false} axisLine={false} />
-        <Tooltip content={<ChartTooltip formatter={(value) => Number(value).toFixed(3)} />} />
+        <Tooltip content={<ChartTooltip formatter={(value: number | string) => Number(value).toFixed(3)} />} />
         <Legend wrapperStyle={{ fontSize: 11, fontWeight: 700 }} iconType="circle" iconSize={7} />
         {models.map((model, index) => (
           <Radar
@@ -303,15 +358,22 @@ export function ExternalBars({ models }: { models: ModelSummary[] }) {
 
   return (
     <ResponsiveContainer width="100%" height="100%">
-      <BarChart data={data} layout="vertical" margin={{ top: 4, right: 18, bottom: 0, left: 8 }}>
+      <BarChart data={data} layout="vertical" margin={{ top: 4, right: 46, bottom: 0, left: 8 }}>
         <CartesianGrid stroke="var(--chart-grid)" strokeDasharray="3 4" horizontal={false} />
         <XAxis type="number" domain={[0, 1]} tick={axisStyle} axisLine={false} tickLine={false} />
         <YAxis type="category" dataKey="name" tick={{ ...axisStyle, fontWeight: 700 }} axisLine={false} tickLine={false} width={92} />
-        <Tooltip content={<ChartTooltip formatter={(value) => Number(value).toFixed(3)} />} cursor={{ fill: 'transparent' }} />
-        <Bar dataKey="F1" radius={[0, 6, 6, 0]} maxBarSize={22}>
+        <Tooltip content={<ChartTooltip formatter={(value: number | string) => Number(value).toFixed(3)} />} cursor={{ fill: 'transparent' }} />
+        <Bar dataKey="F1" radius={[0, 6, 6, 0]} maxBarSize={22} isAnimationActive={false}>
           {data.map((entry, index) => (
             <Cell key={index} fill={`var(--c-${entry.tone})`} />
           ))}
+          <LabelList
+            dataKey="F1"
+            position="right"
+            offset={6}
+            className="chart-label"
+            formatter={(value: number | string) => Number(value).toFixed(3)}
+          />
         </Bar>
       </BarChart>
     </ResponsiveContainer>

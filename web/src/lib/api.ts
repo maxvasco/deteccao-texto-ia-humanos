@@ -91,7 +91,7 @@ export const api = {
   unifyPreview: (body: { datasets: string[]; balance?: boolean }) =>
     request<UnifyPreviewResponse>('/unify-preview', { method: 'POST', body: JSON.stringify(body) }),
   downloadSources: () => request<DownloadSourcesResponse>('/downloads/sources'),
-  downloadDataset: (body: { source: string; limit: number; filename: string; overwrite?: boolean }) =>
+  downloadDataset: (body: { source: string; limit?: number; filename: string; overwrite?: boolean }) =>
     request<DownloadResponse>('/downloads', { method: 'POST', body: JSON.stringify(body) }),
   deleteDownload: (id: string) =>
     request<{ ok: boolean; id: string }>(`/downloads/${encodeURIComponent(id)}`, { method: 'DELETE' }),

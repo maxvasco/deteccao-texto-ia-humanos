@@ -75,7 +75,7 @@ export function Classifier() {
 
   const [datasetMode, setDatasetMode] = useState(initialDataset || 'dataset2_validacao')
   const [datasetModel, setDatasetModel] = useState('torch_transformer')
-  const [datasetCount, setDatasetCount] = useState(10)
+  const [datasetCount, setDatasetCount] = useState('')
   const [classifying, setClassifying] = useState(false)
   const [classified, setClassified] = useState<Awaited<ReturnType<typeof api.classifyDataset>> | null>(null)
   const [classifyError, setClassifyError] = useState<string | null>(null)
@@ -239,10 +239,22 @@ export function Classifier() {
     setClassifyError(null)
   }
 
+  function readDatasetLimit(): number | undefined | null {
+    if (!datasetCount.trim()) return undefined
+    const value = Number(datasetCount)
+    if (!Number.isFinite(value) || value < 1) return null
+    return Math.floor(value)
+  }
+
   async function runDataset() {
     setClassifying(true)
     setClassifyError(null)
     try {
+      const limit = readDatasetLimit()
+      if (limit === null) {
+        setClassifyError('Indique um número positivo ou deixe o campo vazio para classificar todos os textos.')
+        return
+      }
       if (datasetMode === '__upload') {
         if (!uploadFile) {
           setClassifyError('Escolha um ficheiro CSV, JSONL ou TXT antes de classificar.')
@@ -252,12 +264,12 @@ export function Classifier() {
           filename: uploadFile.name,
           content: uploadFile.content,
           model: datasetModel,
-          limit: datasetCount,
+          limit,
         })
         setClassified(payload)
         return
       }
-      const payload = await api.classifyDataset({ dataset: datasetMode, model: datasetModel, limit: datasetCount })
+      const payload = await api.classifyDataset({ dataset: datasetMode, model: datasetModel, limit })
       setClassified(payload)
     } catch (reason) {
       setClassifyError(reason instanceof Error ? reason.message : 'Falha ao classificar o dataset.')
@@ -428,6 +440,7 @@ export function Classifier() {
                     max={THRESHOLD_MAX}
                     step={0.01}
                     value={threshold}
+                    aria-label="Valor do limiar de decisão"
                     onChange={(event) => {
                       const value = Number(event.target.value)
                       if (Number.isFinite(value)) setThreshold(Math.min(THRESHOLD_MAX, Math.max(THRESHOLD_MIN, value)))
@@ -745,17 +758,19 @@ export function Classifier() {
                   </select>
                 </div>
                 <div className="field">
-                  <label className="field-label" htmlFor="count-select">Textos</label>
-                  <select
-                    id="count-select"
-                    className="select"
+                  <label className="field-label" htmlFor="count-input">Textos</label>
+                  <input
+                    id="count-input"
+                    className="input"
+                    type="number"
+                    min={1}
+                    step={1}
+                    inputMode="numeric"
+                    placeholder="Todos"
                     value={datasetCount}
-                    onChange={(event) => setDatasetCount(Number(event.target.value))}
-                  >
-                    {[10, 20, 30, 50].map((count) => (
-                      <option key={count} value={count}>{count} textos</option>
-                    ))}
-                  </select>
+                    onChange={(event) => setDatasetCount(event.target.value)}
+                    title="Deixe vazio para classificar todos os textos"
+                  />
                 </div>
                 <button
                   type="button"
@@ -764,13 +779,13 @@ export function Classifier() {
                   disabled={classifying || (datasetMode === '__upload' && (!uploadFile || uploadLoading))}
                 >
                   {classifying ? <Spinner /> : datasetMode === '__upload' ? <UploadCloud /> : <FlaskConical />}
-                  {classifying ? 'A classificar…' : datasetMode === '__upload' ? 'Classificar ficheiro' : 'Classificar amostra'}
+                  {classifying ? 'A classificar…' : datasetMode === '__upload' ? 'Classificar ficheiro' : 'Classificar dataset'}
                 </button>
               </div>
 
               <div className="text-xs muted" style={{ marginTop: 9 }}>
                 Escolha um dataset do projecto ou carregue um CSV/JSONL/TXT com uma coluna <code className="mono">text</code>.
-                Se existir uma coluna <code className="mono">label</code>, a exactidão é calculada automaticamente.
+                Indique a quantidade de textos ou deixe o campo vazio para usar todos. Se existir uma coluna <code className="mono">label</code>, a exactidão é calculada automaticamente.
               </div>
 
               {datasetMode === '__upload' ? (
@@ -903,7 +918,7 @@ export function Classifier() {
                   <div className="kpi-value">
                     {datasetAccuracy ? formatPercent(datasetAccuracy.correct / datasetAccuracy.total, 1) : '—'}
                   </div>
-                  <div className="kpi-label">Exactidão na amostra</div>
+                  <div className="kpi-label">Exactidão no dataset</div>
                   <div className="kpi-foot">
                     {datasetAccuracy ? `${datasetAccuracy.correct} de ${datasetAccuracy.total} rótulos correctos` : 'Dataset sem rótulos'}
                   </div>
@@ -924,10 +939,12 @@ export function Classifier() {
               <div className="card">
                 <div className="card-head">
                   <div>
-                    <div className="card-title">{classified.dataset.id === 'upload' ? 'Resultados do ficheiro' : 'Resultados da amostra'}</div>
+                    <div className="card-title">{classified.dataset.id === 'upload' ? 'Resultados do ficheiro' : 'Resultados do dataset'}</div>
                     <div className="card-sub">
                       {classified.dataset.id === 'upload'
-                        ? `${classified.stats?.total ? `${formatNumber(classified.stats.total)} linhas no ficheiro · ` : ''}as primeiras ${classified.rows.length} foram classificadas.`
+                        ? classified.stats && classified.stats.total > classified.rows.length
+                          ? `${formatNumber(classified.rows.length)} de ${formatNumber(classified.stats.total)} linhas classificadas.`
+                          : `${formatNumber(classified.rows.length)} linhas classificadas.`
                         : 'Clique numa linha para ler o texto completo no dataset.'}
                     </div>
                   </div>
@@ -981,8 +998,8 @@ export function Classifier() {
           {!classified && !classifying ? (
             <div className="card">
               <EmptyState
-                title="Escolha um dataset — ou carregue um ficheiro"
-                description="A amostra usa os primeiros textos do ficheiro. Pode comparar a previsão com o rótulo real em dataset2 e dataset_unificado, ou carregar o seu próprio CSV/JSONL."
+                title="Escolha um dataset ou carregue um ficheiro"
+                description="O classificador usa a quantidade indicada no campo Textos; deixando-o vazio, usa todos os textos do dataset ou ficheiro. Em dataset2 e dataset_unificado pode comparar a previsão com o rótulo real. Também aceita CSV ou JSONL próprios."
                 icon={<ChevronDown />}
               />
             </div>

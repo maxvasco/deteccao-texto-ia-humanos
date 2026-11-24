@@ -360,8 +360,6 @@ export interface DownloadSourcesResponse {
   sources: DownloadSource[]
   domains: string[]
   directory: string
-  maxLimit: number
-  presets: number[]
   recent: DownloadRecord[]
 }
 

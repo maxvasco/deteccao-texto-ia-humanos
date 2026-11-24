@@ -3,13 +3,10 @@ import { useSearchParams } from 'react-router-dom'
 import {
   ArrowUp,
   BookOpen,
-  ChevronDown,
-  Copy,
   FileText,
   Gauge,
   Lightbulb,
   ListTree,
-  Presentation,
   ScrollText,
   Search,
   Sparkles,
@@ -19,7 +16,9 @@ import { useAsync } from '../lib/hooks'
 import { formatBytes } from '../lib/format'
 import { Badge, CopyButton, ErrorState, LoadingBlock, PageHeader } from '../components/ui'
 import { Markdown, extractHeadings } from '../components/Markdown'
-import type { DocSummary } from '../lib/types'
+import type { Doc, DocSummary } from '../lib/types'
+
+const HIDDEN_DOC_IDS = new Set(['guia_apresentacao'])
 
 const DOC_ICONS: Record<string, typeof FileText> = {
   relatorio: ScrollText,
@@ -27,28 +26,36 @@ const DOC_ICONS: Record<string, typeof FileText> = {
   guia_passo_a_passo: ListTree,
   guia_pratico_detalhado: BookOpen,
   guia_de_conceitos: Lightbulb,
-  guia_apresentacao: Presentation,
 }
 
 export function Documentation() {
   const [params, setParams] = useSearchParams()
   const docs = useAsync(() => api.docs(), [])
-  const docId = params.get('doc') || docs.data?.docs[0]?.id || 'relatorio'
-  const doc = useAsync(() => api.doc(docId), [docId])
+  const visibleDocs = useMemo(
+    () => (docs.data?.docs || []).filter((item) => !HIDDEN_DOC_IDS.has(item.id)),
+    [docs.data],
+  )
+  const requestedDoc = params.get('doc')
+  const docId = requestedDoc && !HIDDEN_DOC_IDS.has(requestedDoc) ? requestedDoc : visibleDocs[0]?.id || ''
+  const doc = useAsync<{ doc: Doc } | null>(
+    () => (docId ? api.doc(docId) : Promise.resolve(null)),
+    [docId],
+  )
   const [filter, setFilter] = useState('')
 
   useEffect(() => {
-    if (!docs.data) return
-    const exists = docs.data.docs.some((item) => item.id === docId)
-    if (!exists && docs.data.docs[0]) {
+    if (!docs.data || !visibleDocs.length) return
+    const hiddenRequest = requestedDoc ? HIDDEN_DOC_IDS.has(requestedDoc) : false
+    const exists = visibleDocs.some((item) => item.id === docId)
+    if (hiddenRequest || !exists) {
       const next = new URLSearchParams(params)
-      next.set('doc', docs.data.docs[0].id)
+      next.set('doc', visibleDocs[0].id)
       setParams(next, { replace: true })
     }
-  }, [docs.data, docId, params, setParams])
+  }, [docs.data, visibleDocs, docId, requestedDoc, params, setParams])
 
   const headings = useMemo(() => (doc.data ? extractHeadings(doc.data.doc.content, 2) : []), [doc.data])
-  const filteredDocs = (docs.data?.docs || []).filter((item) =>
+  const filteredDocs = visibleDocs.filter((item) =>
     `${item.name} ${item.description}`.toLowerCase().includes(filter.trim().toLowerCase()),
   )
 
@@ -75,17 +82,17 @@ export function Documentation() {
     return <ErrorState message={docs.error || 'Não foi possível carregar a documentação.'} onRetry={docs.reload} />
   }
 
-  const current = docs.data.docs.find((item) => item.id === docId)
+  const current = visibleDocs.find((item) => item.id === docId)
 
   return (
     <div>
       <PageHeader
         eyebrow="Documentação"
         title="O trabalho, por dentro"
-        lead="O relatório científico, a arquitectura, os guias e o glossário do projecto — renderizados directamente a partir dos ficheiros Markdown."
+        lead="O relatório científico, a arquitectura, os guias e o glossário do projecto, renderizados directamente a partir dos ficheiros Markdown."
         actions={
           <div className="row" style={{ gap: 8 }}>
-            <Badge variant="neutral">{docs.data.docs.length} documentos</Badge>
+            <Badge variant="neutral">{visibleDocs.length} documentos</Badge>
             <Badge variant="accent"><Sparkles style={{ width: 11 }} /> Markdown</Badge>
           </div>
         }

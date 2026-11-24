@@ -191,7 +191,7 @@ const NOTEBOOK_META = {
   'data--descarregar_dataset': {
     short: 'D1 · Descarregar externo',
     description:
-      'Descarga um dataset real do Hugging Face e converte-o para o formato id,text,label usado pelo projecto, com limite de linhas configurável.',
+      'Descarga um dataset real do Hugging Face e converte-o para o formato id,text,label usado pelo projecto, sem limite de linhas.',
     tags: ['Dados', 'Hugging Face', 'Download'],
     duration: '3 min',
     level: 'Iniciante',
@@ -202,7 +202,7 @@ const NOTEBOOK_META = {
   'data--descarregar_dataset_interactivo': {
     short: 'D2 · Fontes por domínio',
     description:
-      'Formulário para escolher domínio e fonte, indicar o ficheiro de saída e o limite, e descarregar amostras normalizadas para data/.',
+      'Formulário para escolher domínio e fonte, indicar o ficheiro de saída e descarregar amostras normalizadas para data/.',
     tags: ['Dados', 'Domínios', 'Widgets'],
     duration: '5 min',
     level: 'Iniciante',
@@ -536,7 +536,7 @@ export function queryRows(id, options = {}) {
   }
   rows = [...rows].sort((a, b) => (sorters[sort] || sorters.id)(a, b) * direction)
 
-  const pageSizeSafe = Math.min(Math.max(Number(pageSize) || 25, 5), 200)
+  const pageSizeSafe = Math.max(Math.floor(Number(pageSize)) || 25, 1)
   const total = rows.length
   const totalPages = Math.max(1, Math.ceil(total / pageSizeSafe))
   const pageSafe = Math.min(Math.max(Number(page) || 1, 1), totalPages)

@@ -7,7 +7,6 @@ import {
   ChevronDown,
   ChevronUp,
   Code2,
-  Copy,
   FileCode2,
   FlaskConical,
   ListTree,
@@ -17,11 +16,11 @@ import {
 } from 'lucide-react'
 import { api } from '../lib/api'
 import { useAsync } from '../lib/hooks'
-import { formatBytes, formatNumber } from '../lib/format'
+import { formatBytes } from '../lib/format'
 import { Badge, CopyButton, ErrorState, LoadingBlock } from '../components/ui'
 import { Markdown, extractHeadings } from '../components/Markdown'
 import { NotebookLab } from '../components/NotebookLab'
-import type { Notebook, NotebookCell as Cell } from '../lib/types'
+import type { NotebookCell as Cell } from '../lib/types'
 
 function CodeCell({ cell }: { cell: Cell }) {
   const [open, setOpen] = useState(true)

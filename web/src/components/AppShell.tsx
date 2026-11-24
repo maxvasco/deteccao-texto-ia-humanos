@@ -152,7 +152,7 @@ export function AppShell() {
         aria-label="Navegação principal"
       >
         <div className="sidebar-head">
-          <Link to="/" className="sidebar-brand" onClick={() => setMenuOpen(false)} aria-label="DetectAI Lab — início">
+          <Link to="/" className="sidebar-brand" onClick={() => setMenuOpen(false)} aria-label="DetectAI Lab, início">
             <span className="brand-mark" aria-hidden="true">
               <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
                 <path d="M4 16c3.2 0 3.2-8 6.4-8s3.2 8 6.4 8 3.2-8 6.4-8" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" opacity="0.95" />

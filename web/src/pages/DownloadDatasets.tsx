@@ -4,7 +4,6 @@ import { DownloadLab } from '../components/NotebookLab'
 import { ErrorState, LoadingBlock, PageHeader } from '../components/ui'
 import { api } from '../lib/api'
 import { useAsync } from '../lib/hooks'
-import { formatNumber } from '../lib/format'
 
 export function DownloadDatasets() {
   const { data, error, loading, reload } = useAsync(() => api.datasets(), [])
@@ -27,7 +26,7 @@ export function DownloadDatasets() {
       <PageHeader
         eyebrow="Dados"
         title="Descarregar datasets"
-        lead="Escolha uma fonte do Hugging Face, defina o limite e descarregue um CSV id,text,label pronto para o projecto. O servidor aplica os mesmos adaptadores do notebook D2."
+        lead="Escolha uma fonte do Hugging Face e descarregue um CSV id,text,label pronto para o projecto. O servidor aplica os mesmos adaptadores do notebook D2."
         actions={
           <Link to="/notebooks/data--descarregar_dataset_interactivo" className="btn btn-outline">
             <BookOpen /> Ver notebook D2
@@ -37,7 +36,7 @@ export function DownloadDatasets() {
 
       <div className="stat-strip">
         <div><b>6</b><span>Fontes Hugging Face</span></div>
-        <div><b>{formatNumber(10000)}</b><span>Linhas por descarga</span></div>
+        <div><b>Todas</b><span>Linhas por descarga</span></div>
         <div><b>id,text,label</b><span>Formato do projecto</span></div>
         <div><b>0</b><span>Alterações aos dados do projecto</span></div>
       </div>
@@ -60,7 +59,7 @@ export function DownloadDatasets() {
 
       <div className="text-xs muted" style={{ marginTop: 14, display: 'flex', alignItems: 'center', gap: 6 }}>
         <Download style={{ width: 13, height: 13 }} />
-        Limite aplicado ao total de linhas resultantes, depois de remover duplicados.
+        Indique a quantidade de linhas no campo <b>Linhas</b>; deixando-o vazio, todas as linhas disponíveis são percorridas. Os duplicados são removidos antes de gravar o CSV.
       </div>
     </div>
   )

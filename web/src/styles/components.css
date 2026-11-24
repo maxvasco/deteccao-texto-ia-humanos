@@ -8,7 +8,7 @@
   height: 40px;
   padding: 0 16px;
   border: 1px solid transparent;
-  border-radius: 11px;
+  border-radius: var(--radius-sm);
   font-size: 13.5px;
   font-weight: 700;
   line-height: 1;
@@ -16,9 +16,7 @@
   transition:
     background var(--speed) var(--ease),
     border-color var(--speed) var(--ease),
-    color var(--speed) var(--ease),
-    transform var(--speed) var(--ease),
-    box-shadow var(--speed) var(--ease);
+    color var(--speed) var(--ease);
 }
 
 .btn svg {
@@ -27,19 +25,16 @@
   flex: none;
 }
 
-.btn:active:not(:disabled) {
-  transform: translateY(1px);
-}
-
 .btn:disabled {
-  opacity: 0.55;
+  background: var(--surface-2);
+  border-color: var(--line);
+  color: var(--muted);
   cursor: not-allowed;
 }
 
 .btn-primary {
   background: var(--accent);
   color: var(--accent-contrast);
-  box-shadow: 0 8px 20px -10px color-mix(in srgb, var(--accent) 75%, transparent);
 }
 
 .btn-primary:hover:not(:disabled) {
@@ -85,7 +80,7 @@
   height: 32px;
   padding: 0 11px;
   font-size: 12px;
-  border-radius: 9px;
+  border-radius: var(--radius-xs);
   gap: 6px;
 }
 
@@ -98,7 +93,7 @@
   height: 46px;
   padding: 0 22px;
   font-size: 14.5px;
-  border-radius: 13px;
+  border-radius: var(--radius);
 }
 
 .btn-icon {
@@ -120,7 +115,6 @@
   background: var(--surface);
   border: 1px solid var(--line);
   border-radius: var(--radius-lg);
-  box-shadow: var(--shadow-sm);
 }
 
 .card-pad {
@@ -238,8 +232,7 @@
   transition:
     background var(--speed) var(--ease),
     border-color var(--speed) var(--ease),
-    color var(--speed) var(--ease),
-    transform var(--speed) var(--ease);
+    color var(--speed) var(--ease);
 }
 
 .chip:hover {
@@ -304,13 +297,12 @@
   width: 100%;
   padding: 10px 13px;
   border: 1px solid var(--line);
-  border-radius: 11px;
+  border-radius: var(--radius-sm);
   background: var(--surface);
   color: var(--ink);
   font-size: 13.5px;
   transition:
     border-color var(--speed) var(--ease),
-    box-shadow var(--speed) var(--ease),
     background var(--speed) var(--ease);
 }
 
@@ -340,9 +332,9 @@
 .input:focus,
 .textarea:focus,
 .select:focus {
-  outline: none;
-  border-color: color-mix(in srgb, var(--accent) 70%, var(--line));
-  box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 14%, transparent);
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+  border-color: var(--accent);
 }
 
 .input-sm {
@@ -400,7 +392,7 @@
   gap: 2px;
   padding: 3px;
   border: 1px solid var(--line);
-  border-radius: 11px;
+  border-radius: var(--radius-sm);
   background: var(--surface-2);
 }
 
@@ -408,7 +400,7 @@
   height: 30px;
   padding: 0 12px;
   border: 0;
-  border-radius: 8px;
+  border-radius: var(--radius-xs);
   background: transparent;
   color: var(--muted);
   font-size: 11.5px;
@@ -426,7 +418,7 @@
 .segmented button.active {
   background: var(--surface);
   color: var(--ink);
-  box-shadow: var(--shadow-xs);
+  border: 1px solid var(--line);
 }
 
 .tabs {
@@ -473,24 +465,10 @@
 }
 
 .kpi {
-  position: relative;
-  overflow: hidden;
   padding: 18px 20px;
   background: var(--surface);
   border: 1px solid var(--line);
   border-radius: var(--radius);
-  box-shadow: var(--shadow-xs);
-}
-
-.kpi::after {
-  content: '';
-  position: absolute;
-  right: -30px;
-  top: -40px;
-  width: 120px;
-  height: 120px;
-  border-radius: 999px;
-  background: color-mix(in srgb, var(--tone, var(--accent)) 7%, transparent);
 }
 
 .kpi-top {
@@ -505,7 +483,7 @@
   place-items: center;
   width: 34px;
   height: 34px;
-  border-radius: 10px;
+  border-radius: var(--radius-sm);
   background: var(--tone-soft, var(--accent-soft));
   color: var(--tone, var(--accent));
 }
@@ -543,7 +521,7 @@
 .kpi-foot {
   margin-top: 10px;
   font-size: 11.5px;
-  color: var(--faint);
+  color: var(--muted);
 }
 
 /* ---------- progress / meters ---------- */
@@ -680,7 +658,7 @@ table.data .strong {
 /* ---------- skeleton / loading ---------- */
 
 .skeleton {
-  border-radius: 8px;
+  border-radius: var(--radius-xs);
   background: linear-gradient(100deg, var(--surface-2) 20%, var(--surface-3) 42%, var(--surface-2) 64%);
   background-size: 300% 100%;
   animation: shimmer 1.4s var(--ease) infinite;
@@ -722,7 +700,7 @@ table.data .strong {
   width: 52px;
   height: 52px;
   margin-bottom: 4px;
-  border-radius: 16px;
+  border-radius: var(--radius);
   background: var(--surface-2);
   border: 1px solid var(--line);
   color: var(--faint);
@@ -780,39 +758,10 @@ table.data .strong {
 /* ---------- hero ---------- */
 
 .hero {
-  position: relative;
-  overflow: hidden;
   border: 1px solid var(--line);
   border-radius: var(--radius-xl);
-  background:
-    linear-gradient(120deg, color-mix(in srgb, var(--surface) 96%, transparent), var(--surface-2)),
-    var(--surface);
-  box-shadow: var(--shadow-md);
+  background: var(--surface);
   padding: clamp(26px, 4vw, 46px);
-}
-
-.hero::before {
-  content: '';
-  position: absolute;
-  width: 560px;
-  height: 560px;
-  right: -160px;
-  top: -220px;
-  border-radius: 999px;
-  background: radial-gradient(circle, color-mix(in srgb, var(--accent) 22%, transparent), transparent 66%);
-  pointer-events: none;
-}
-
-.hero::after {
-  content: '';
-  position: absolute;
-  width: 420px;
-  height: 420px;
-  left: -180px;
-  bottom: -240px;
-  border-radius: 999px;
-  background: radial-gradient(circle, color-mix(in srgb, var(--amber) 17%, transparent), transparent 66%);
-  pointer-events: none;
 }
 
 .hero-inner {
@@ -831,7 +780,7 @@ table.data .strong {
   padding: 5px 11px 5px 7px;
   border: 1px solid var(--line);
   border-radius: 999px;
-  background: color-mix(in srgb, var(--surface) 80%, transparent);
+  background: var(--surface-2);
   font-size: 10.5px;
   font-weight: 800;
   letter-spacing: 0.09em;
@@ -912,13 +861,10 @@ table.data .strong {
 }
 
 .signal {
-  position: relative;
   padding: 22px;
   border: 1px solid var(--line);
   border-radius: var(--radius-lg);
-  background: color-mix(in srgb, var(--surface) 85%, transparent);
-  box-shadow: var(--shadow-sm);
-  backdrop-filter: blur(8px);
+  background: var(--surface-2);
 }
 
 .signal-head {
@@ -1030,11 +976,6 @@ table.data .strong {
 .link svg {
   width: 14px;
   height: 14px;
-  transition: transform var(--speed) var(--ease);
-}
-
-.link:hover svg {
-  transform: translateX(2px);
 }
 
 /* ---------- grids ---------- */
@@ -1123,7 +1064,6 @@ table.data .strong {
   inset: 0;
   z-index: 80;
   background: rgba(16, 12, 8, 0.5);
-  backdrop-filter: blur(3px);
   opacity: 0;
   pointer-events: none;
   transition: opacity 220ms var(--ease);
@@ -1189,8 +1129,6 @@ table.data .strong {
   align-items: flex-start;
   padding: 12vh 18px 18px;
   background: rgba(16, 12, 8, 0.5);
-  backdrop-filter: blur(4px);
-  animation: fade-in 160ms var(--ease);
 }
 
 .palette {
@@ -1203,7 +1141,6 @@ table.data .strong {
   border-radius: var(--radius-lg);
   box-shadow: var(--shadow-lg);
   overflow: hidden;
-  animation: rise-in 200ms var(--ease);
 }
 
 .palette-input {
@@ -1250,7 +1187,7 @@ table.data .strong {
   width: 100%;
   padding: 10px 11px;
   border: 0;
-  border-radius: 10px;
+  border-radius: var(--radius-sm);
   background: none;
   text-align: left;
   color: var(--ink-soft);
@@ -1268,7 +1205,7 @@ table.data .strong {
   place-items: center;
   width: 32px;
   height: 32px;
-  border-radius: 9px;
+  border-radius: var(--radius-sm);
   background: var(--surface-2);
   color: var(--muted);
   flex: none;
@@ -1314,7 +1251,7 @@ table.data .strong {
   gap: 5px;
   padding: 4px 8px;
   border: 1px solid var(--line);
-  border-radius: 7px;
+  border-radius: var(--radius-xs);
   background: var(--surface);
   color: var(--muted);
   font-size: 10.5px;
@@ -1377,26 +1314,3 @@ table.data .strong {
   }
 }
 
-@keyframes fade-in {
-  from {
-    opacity: 0;
-  }
-}
-
-@keyframes rise-in {
-  from {
-    opacity: 0;
-    transform: translateY(8px) scale(0.985);
-  }
-}
-
-@keyframes fade-up {
-  from {
-    opacity: 0;
-    transform: translateY(10px);
-  }
-}
-
-.fade-up {
-  animation: fade-up 420ms var(--ease) both;
-}

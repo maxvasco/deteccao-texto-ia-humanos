@@ -288,10 +288,10 @@ export function About() {
         <div className="split-2-1" style={{ alignItems: 'center', gap: 24 }}>
           <div>
             <div className="eyebrow accent">Começar</div>
-            <h2 className="section-title" style={{ marginTop: 6 }}>O laboratório está aberto</h2>
+            <h2 className="section-title" style={{ marginTop: 6 }}>Três pontos de entrada</h2>
             <p className="text-sm muted" style={{ marginTop: 8, maxWidth: '62ch' }}>
-              Explore os dados, compare os modelos ou escreva um texto e veja os cinco classificadores a decidir.
-              Tudo o que acontece aqui é uma leitura do trabalho original.
+              Abra a grelha de datasets, compare os cinco modelos ou escreva um texto e veja cada classificador
+              a decidir. A aplicação apenas lê os ficheiros do projecto.
             </p>
           </div>
           <div className="row" style={{ gap: 9, flexWrap: 'wrap', justifyContent: 'flex-end' }}>

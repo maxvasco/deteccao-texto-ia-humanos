@@ -7,11 +7,9 @@ import {
   Check,
   ChevronRight,
   CircleDashed,
-  Database,
   Download,
   ExternalLink,
   FileSpreadsheet,
-  FlaskConical,
   GitBranch,
   GitMerge,
   Layers,
@@ -21,16 +19,14 @@ import {
   RefreshCw,
   Rocket,
   ScanText,
-  Sparkles,
   Target,
-  Terminal,
   Trash2,
   Wand2,
 } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { api, ApiError } from '../lib/api'
 import { useAsync } from '../lib/hooks'
-import { formatBytes, formatMetric, formatNumber, formatPercent, labelName, truncate } from '../lib/format'
+import { formatBytes, formatMetric, formatNumber, formatPercent, truncate } from '../lib/format'
 import { Badge, CopyButton, Meter, Spinner } from './ui'
 import { ConfusionMatrix, LearningCurve } from './charts'
 import type { Dataset, DownloadRecord, ModelSummary, Notebook } from '../lib/types'
@@ -59,7 +55,7 @@ function LabShell({
       <div className="lab-head">
         <span className="lab-icon">{icon}</span>
         <div style={{ flex: 1 }}>
-          <h3>{title}</h3>
+          <h2>{title}</h2>
           <p>{description}</p>
         </div>
         <Badge variant="accent">{badge}</Badge>
@@ -244,16 +240,28 @@ function EvaluationLab({ models, datasets, title = 'Avaliar um modelo' }: LabPro
   const labeled = datasets.filter((item) => item.stats?.hasLabels)
   const [datasetId, setDatasetId] = useState(labeled.find((item) => item.id === 'dataset2_validacao')?.id || labeled[0]?.id || 'dataset2_validacao')
   const [modelId, setModelId] = useState('torch_transformer')
-  const [limit, setLimit] = useState(100)
+  const [limit, setLimit] = useState('')
   const [result, setResult] = useState<Awaited<ReturnType<typeof api.evaluate>> | null>(null)
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
+
+  function readLimit(): number | undefined | null {
+    if (!limit.trim()) return undefined
+    const value = Number(limit)
+    if (!Number.isFinite(value) || value < 1) return null
+    return Math.floor(value)
+  }
 
   async function run() {
     setLoading(true)
     setError(null)
     try {
-      setResult(await api.evaluate({ dataset: datasetId, model: modelId, limit }))
+      const parsedLimit = readLimit()
+      if (parsedLimit === null) {
+        setError('Indique um número positivo ou deixe o campo vazio para avaliar todos os textos.')
+        return
+      }
+      setResult(await api.evaluate({ dataset: datasetId, model: modelId, limit: parsedLimit }))
     } catch (reason) {
       setError(reason instanceof Error ? reason.message : 'Falha na avaliação.')
     } finally {
@@ -266,7 +274,7 @@ function EvaluationLab({ models, datasets, title = 'Avaliar um modelo' }: LabPro
   return (
     <LabShell
       title={title}
-      description="Corra a inferência real sobre textos rotulados e recalcule accuracy, precision, recall e F1."
+      description="Corra a inferência real sobre os textos rotulados e recalcule accuracy, precision, recall e F1. Deixe a quantidade vazia para usar todos."
       icon={<Target />}
     >
       <div className="field">
@@ -286,9 +294,18 @@ function EvaluationLab({ models, datasets, title = 'Avaliar um modelo' }: LabPro
         </div>
         <div className="field">
           <label className="field-label" htmlFor="eval-limit">Amostra</label>
-          <select id="eval-limit" className="select" value={limit} onChange={(event) => setLimit(Number(event.target.value))}>
-            {[50, 93, 200, 500].map((value) => <option key={value} value={value}>{value} textos</option>)}
-          </select>
+          <input
+            id="eval-limit"
+            className="input"
+            type="number"
+            min={1}
+            step={1}
+            inputMode="numeric"
+            placeholder="Todas"
+            value={limit}
+            onChange={(event) => setLimit(event.target.value)}
+            title="Deixe vazio para avaliar todos os textos rotulados"
+          />
         </div>
       </div>
       <button type="button" className="btn btn-primary btn-sm" onClick={run} disabled={loading} style={{ width: '100%', marginTop: 10 }}>
@@ -418,7 +435,7 @@ function ExternalLab({ models }: LabProps) {
     setLoading(true)
     setError(null)
     try {
-      setResult(await api.evaluate({ dataset: 'dataset2_validacao', model: modelId, limit: 93 }))
+      setResult(await api.evaluate({ dataset: 'dataset2_validacao', model: modelId }))
     } catch (reason) {
       setError(reason instanceof Error ? reason.message : 'Falha na avaliação externa.')
     } finally {
@@ -665,7 +682,7 @@ export function DownloadLab({ datasets, interactive = false }: { datasets: Datas
   )
   const [domain, setDomain] = useState('Todos')
   const [sourceId, setSourceId] = useState(interactive ? 'abstracts' : 'silentone')
-  const [limit, setLimit] = useState(2000)
+  const [limit, setLimit] = useState('')
   const [filename, setFilename] = useState('')
   const [overwrite, setOverwrite] = useState(false)
   const [busy, setBusy] = useState(false)
@@ -705,6 +722,14 @@ export function DownloadLab({ datasets, interactive = false }: { datasets: Datas
     return () => window.clearInterval(timer)
   }, [busy])
 
+  function readLimit(): number | undefined | null {
+    if (!limit.trim()) return undefined
+    const value = Number(limit)
+    if (!Number.isFinite(value) || value < 1) return null
+    return Math.floor(value)
+  }
+
+  const limitNote = limit.trim() ? `guardar ${formatNumber(Number(limit))} linhas` : 'guardar todas as linhas'
   const command = current
     ? interactive
       ? [
@@ -717,9 +742,9 @@ export function DownloadLab({ datasets, interactive = false }: { datasets: Datas
           '    streaming=True,',
           ')',
           '',
-          `# adaptador: ${current.adapter} · guardar até ${formatNumber(limit)} linhas em data/${filename || current.output}`,
+          `# adaptador: ${current.adapter} · ${limitNote} em data/${filename || current.output}`,
         ].join('\n')
-      : `python -m codigo.descarregar_dataset --nome ${current.repo} --saida data/${filename || current.output} --max ${limit}`
+      : `python -m codigo.descarregar_dataset --nome ${current.repo} --saida data/${filename || current.output}${limit.trim() ? ` --max ${limit}` : ''}`
     : ''
 
   function chooseSource(id: string) {
@@ -739,9 +764,14 @@ export function DownloadLab({ datasets, interactive = false }: { datasets: Datas
     setSuggested(null)
     setResult(null)
     try {
+      const parsedLimit = readLimit()
+      if (parsedLimit === null) {
+        setError('Indique um número positivo ou deixe o campo vazio para descarregar todas as linhas.')
+        return
+      }
       const response = await api.downloadDataset({
         source: current.id,
-        limit,
+        limit: parsedLimit,
         filename: filename || current.output,
         overwrite,
       })
@@ -813,8 +843,8 @@ export function DownloadLab({ datasets, interactive = false }: { datasets: Datas
       title={interactive ? 'Descarregar uma fonte real' : 'Descarregar dataset externo'}
       description={
         interactive
-          ? 'Escolha o domínio e a fonte, defina o limite e descarregue o CSV id,text,label gerado a partir do Hugging Face.'
-          : 'Descarregue uma fonte real para o formato id,text,label, tal como o comando do notebook.'
+          ? 'Escolha o domínio e a fonte, indique quantas linhas quer (ou deixe vazio para todas) e descarregue o CSV id,text,label.'
+          : 'Descarregue uma fonte real para o formato id,text,label, tal como o comando do notebook. Indique a quantidade de linhas ou deixe vazio para todas.'
       }
       icon={<Download />}
     >
@@ -842,12 +872,20 @@ export function DownloadLab({ datasets, interactive = false }: { datasets: Datas
 
       <div className="lab-grid" style={{ marginTop: 10 }}>
         <div className="field">
-          <label className="field-label" htmlFor="download-limit">Limite de linhas</label>
-          <select id="download-limit" className="select" value={limit} onChange={(event) => setLimit(Number(event.target.value))} disabled={busy}>
-            {(sourcesState.data?.presets || [500, 1000, 2000, 5000, 10000]).map((value) => (
-              <option key={value} value={value}>{formatNumber(value)} linhas</option>
-            ))}
-          </select>
+          <label className="field-label" htmlFor="download-limit">Linhas</label>
+          <input
+            id="download-limit"
+            className="input"
+            type="number"
+            min={1}
+            step={1}
+            inputMode="numeric"
+            placeholder="Todas"
+            value={limit}
+            onChange={(event) => setLimit(event.target.value)}
+            disabled={busy}
+            title="Deixe vazio para descarregar todas as linhas"
+          />
         </div>
         <div className="field">
           <label className="field-label" htmlFor="download-output">Nome do ficheiro</label>
@@ -903,7 +941,7 @@ export function DownloadLab({ datasets, interactive = false }: { datasets: Datas
 
       {busy ? (
         <div className="text-xs muted" style={{ marginTop: 8 }}>
-          A obter linhas de <b>{current.repo}</b> e a aplicar o adaptador <code className="mono">{current.adapter}</code>. O tempo depende do tamanho do limite.
+          A obter linhas de <b>{current.repo}</b> e a aplicar o adaptador <code className="mono">{current.adapter}</code>. O tempo depende do tamanho da fonte.
         </div>
       ) : null}
 
@@ -1188,7 +1226,7 @@ function UnifyLab({ datasets }: LabProps) {
   return (
     <LabShell
       title="Pré-visualizar a unificação"
-      description="Escolha três a cinco CSV rotulados, remova duplicados e veja o efeito do equilíbrio — sem escrever ficheiros."
+      description="Escolha três a cinco CSV rotulados, remova duplicados e veja o efeito do equilíbrio. Não são escritos ficheiros."
       icon={<GitMerge />}
     >
       <div className="spread" style={{ marginBottom: 10, gap: 8, flexWrap: 'wrap' }}>

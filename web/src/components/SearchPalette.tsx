@@ -2,11 +2,9 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { useNavigate } from 'react-router-dom'
 import {
-  BarChart3,
   BookOpen,
   Database,
   FileText,
-  FlaskConical,
   Layers,
   Loader2,
   Search,
@@ -205,7 +203,7 @@ export function useSearchHotkey(onOpen: () => void) {
 
 export function CommandButton({ onClick }: { onClick: () => void }) {
   return (
-    <button type="button" className="search-trigger" onClick={onClick} aria-label="Abrir pesquisa">
+    <button type="button" className="search-trigger" onClick={onClick}>
       <Search />
       <span>Pesquisar…</span>
       <span className="kbd">Ctrl K</span>
