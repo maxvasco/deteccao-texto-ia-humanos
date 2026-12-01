@@ -316,7 +316,7 @@ function EvaluationLab({ models, datasets, title = 'Avaliar um modelo' }: LabPro
         <div className="stack stack-3" style={{ marginTop: 12 }}>
           <div className="lab-grid">
             <div className="lab-stat"><b>{formatMetric(result.metrics.f1)}</b><span>F1</span></div>
-            <div className="lab-stat"><b>{formatPercent(result.metrics.accuracy, 1)}</b><span>Exactidão</span></div>
+            <div className="lab-stat"><b>{formatPercent(result.metrics.accuracy, 1)}</b><span>Acurácia</span></div>
             <div className="lab-stat"><b>{formatMetric(result.metrics.precision)}</b><span>Precisão</span></div>
             <div className="lab-stat"><b>{formatMetric(result.metrics.recall)}</b><span>Recall</span></div>
           </div>
@@ -392,7 +392,7 @@ function TorchLab({ models }: LabProps) {
   return (
     <LabShell
       title="Explorar as curvas"
-      description="Veja como a perda e a exactidão evoluíram durante o treino de cada rede PyTorch."
+      description="Veja como a perda e a acurácia evoluíram durante o treino de cada rede PyTorch."
       icon={<LineChart />}
     >
       <div className="row" style={{ gap: 6, flexWrap: 'wrap', marginBottom: 10 }}>
@@ -404,7 +404,7 @@ function TorchLab({ models }: LabProps) {
       </div>
       <div className="segmented" style={{ marginBottom: 8 }}>
         <button type="button" className={metric === 'loss' ? 'active' : ''} onClick={() => setMetric('loss')}>Perda</button>
-        <button type="button" className={metric === 'accuracy' ? 'active' : ''} onClick={() => setMetric('accuracy')}>Exactidão</button>
+        <button type="button" className={metric === 'accuracy' ? 'active' : ''} onClick={() => setMetric('accuracy')}>Acurácia</button>
       </div>
       {model?.history ? (
         <>

@@ -123,7 +123,7 @@ export function ModelDetail() {
           </div>
           <div>
             <b>{formatMetric(test?.accuracy)}</b>
-            <span>Exactidão interna</span>
+            <span>Acurácia interna</span>
           </div>
           <div>
             <b>{formatNumber(model.params)}</b>
@@ -185,7 +185,7 @@ export function ModelDetail() {
             <div className="stack stack-3" style={{ marginTop: 12 }}>
               {[
                 { label: 'F1', value: test?.f1 },
-                { label: 'Exactidão', value: test?.accuracy },
+                { label: 'Acurácia', value: test?.accuracy },
                 { label: 'Precisão', value: test?.precision },
                 { label: 'Recall', value: test?.recall },
               ].map((row) => (
@@ -287,7 +287,7 @@ export function ModelDetail() {
                 Perda
               </button>
               <button type="button" className={curve === 'accuracy' ? 'active' : ''} onClick={() => setCurve('accuracy')}>
-                Exactidão
+                Acurácia
               </button>
             </div>
           </div>

@@ -15,7 +15,6 @@ import {
   ChevronLeft,
   ChevronRight,
   CircleHelp,
-  Clock3,
   Code2,
   Cpu,
   Database,
@@ -48,12 +47,12 @@ import {
 import { api } from '../lib/api'
 import { formatMetric, formatNumber } from '../lib/format'
 import { useAsync } from '../lib/hooks'
-import type { ModelSummary, Tone } from '../lib/types'
+import type { ModelSummary, ProjectInfo, Tone } from '../lib/types'
 import { CodeBlock } from '../components/CodeBlock'
 import { ConfusionMatrix } from '../components/charts'
 import { Badge, cn, ErrorState, LoadingBlock } from '../components/ui'
 
-const TOTAL_SECONDS = 15 * 60
+const TOTAL_SECONDS = 12 * 60
 
 type SlideTransition = 'transformer' | 'slide' | 'fade' | 'zoom'
 
@@ -78,7 +77,6 @@ interface SlideMeta {
   kicker: string
   title: string
   lead?: string
-  time: string
   notes: SlideNote
 }
 
@@ -89,12 +87,11 @@ const SLIDES: SlideMeta[] = [
     kicker: 'Aprendizagem Profunda · Grupo nº 4',
     title: 'Humano ou IA?',
     lead: 'Classificação binária de textos em inglês com modelos NumPy e PyTorch.',
-    time: '15 min',
     notes: {
       say: [
         'Cumprimentar e apresentar o grupo.',
-        'Enquadrar a sessão: 15 minutos, oito blocos, do problema aos resultados.',
-        'Dizer que esta aplicação acompanha a apresentação e permite explorar os modelos em tempo real.',
+        'Enquadrar a sessão: 12 minutos, nove slides, do problema aos resultados.',
+        'Esta é uma gravação: falar para a câmara, sem pausas para perguntas.',
       ],
       phrase: 'A pergunta central: conseguimos distinguir texto humano de texto gerado por IA?',
       tip: 'Começar pelo problema, não pelos modelos.',
@@ -106,7 +103,6 @@ const SLIDES: SlideMeta[] = [
     kicker: '01 · Contexto e objetivo',
     title: 'Duas classes, uma decisão binária',
     lead: 'Distinguir textos humanos (human) de textos gerados por IA (ai).',
-    time: '1 min',
     notes: {
       say: [
         'O problema é uma classificação binária de textos em inglês.',
@@ -124,7 +120,6 @@ const SLIDES: SlideMeta[] = [
     kicker: '02 · Dados',
     title: 'Três fontes, duas avaliações',
     lead: 'Combinámos fontes gerais e científicas, equilibrámos as classes e reservámos o dataset2.',
-    time: '2 min',
     notes: {
       say: [
         'O treino integrou três fontes rotuladas: dataset1 do professor (30 exemplos), dataset_externo (52 492 exemplos gerais) e dataset_cientifico (20 000 textos científicos).',
@@ -143,7 +138,6 @@ const SLIDES: SlideMeta[] = [
     kicker: '03 · Pipeline',
     title: 'Do texto à previsão',
     lead: 'Limpeza → representação numérica → modelo → human / ai.',
-    time: '2 min',
     notes: {
       say: [
         'O texto passa por limpeza: minúsculas, remoção de HTML e URLs e normalização de espaços.',
@@ -161,7 +155,6 @@ const SLIDES: SlideMeta[] = [
     kicker: '04 · Modelos NumPy',
     title: 'A baseline e a primeira rede',
     lead: 'Duas implementações feitas de raiz, sem bibliotecas de treino de machine learning.',
-    time: '3 min',
     notes: {
       say: [
         'A regressão logística usa TF-IDF de unigramas e bigramas como baseline.',
@@ -179,7 +172,6 @@ const SLIDES: SlideMeta[] = [
     kicker: '05 · Modelos PyTorch',
     title: 'Três arquiteturas, um protocolo',
     lead: 'BoW, BiLSTM e Transformer treinados com o mesmo esquema de validação.',
-    time: '3 min',
     notes: {
       say: [
         'Comparamos BoW (média de embeddings), BiLSTM bidirecional e Transformer.',
@@ -197,12 +189,11 @@ const SLIDES: SlideMeta[] = [
     kicker: '06 · Resultados',
     title: 'Interno vs externo',
     lead: 'O ranking muda quando mudamos o conjunto de avaliação.',
-    time: '2 min',
     notes: {
       say: [
-        'No teste interno, a BiLSTM lidera com F1 = 0,946 e exatidão = 0,947; o Transformer fica com F1 = 0,934.',
-        'Na avaliação externa, o Transformer é o melhor por F1 (0,691) e tem exatidão = 0,731.',
-        'O BoW empata na exatidão, mas fica em segundo por F1 (0,675).',
+        'No teste interno, a BiLSTM lidera com F1 = 0,946 e acurácia = 0,947; o Transformer fica com F1 = 0,934.',
+        'Na avaliação externa, o Transformer é o melhor por F1 (0,691) e tem acurácia = 0,731.',
+        'O BoW empata na acurácia, mas fica em segundo por F1 (0,675).',
         'Ranking externo por F1: Transformer 0,691; BoW 0,675; DNN NumPy 0,661; Logística 0,624; BiLSTM 0,580.',
       ],
       phrase:
@@ -216,7 +207,6 @@ const SLIDES: SlideMeta[] = [
     kicker: '07 · Limitações e conclusão',
     title: 'Uma pista, não uma prova',
     lead: 'O melhor F1 externo deve ser lido como evidência limitada.',
-    time: '1 min',
     notes: {
       say: [
         'Os resultados mudam entre o teste interno e o conjunto externo, o que evidencia sensibilidade à origem e ao domínio dos textos.',
@@ -229,17 +219,16 @@ const SLIDES: SlideMeta[] = [
     },
   },
   {
-    id: 'perguntas',
-    nav: 'Perguntas',
-    kicker: '08 · Perguntas',
-    title: 'Perguntas e exploração',
-    lead: 'A aplicação, os notebooks e o relatório ficam disponíveis.',
-    time: '1 min',
+    id: 'encerramento',
+    nav: 'Encerramento',
+    kicker: '08 · Encerramento',
+    title: 'Encerramento',
+    lead: 'Ligações para o projecto, os notebooks, o relatório e a aplicação.',
     notes: {
       say: [
-        'Deixar o repositório e os notebooks acessíveis.',
-        'Ter à mão o README, os notebooks de execução e o relatório final.',
-        'Usar os links para demonstrar o classificador, as métricas e a documentação.',
+        'Agradecer a atenção e apontar os links disponíveis.',
+        'Fechar sem perguntas: é um vídeo gravado, não uma sessão ao vivo.',
+        'Manter o slide 2 segundos em silêncio antes de terminar a gravação.',
       ],
       tip: 'F1, falsos positivos e falsos negativos estão no glossário deste slide.',
     },
@@ -504,7 +493,6 @@ function SlideFrame({
       <div className="slide-head reveal">
         <div className="slide-kicker">
           <span>{meta.kicker}</span>
-          <span className="slide-time">{meta.time}</span>
         </div>
         <h2 className="slide-title">{meta.title}</h2>
         {meta.lead ? <p className="slide-lead">{meta.lead}</p> : null}
@@ -520,14 +508,38 @@ function formatClock(totalSeconds: number): string {
   return `${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}`
 }
 
-function CoverSlide({ meta, onStart }: { meta: SlideMeta; onStart: () => void }) {
+function CoverSlide({ project, onStart }: { project?: ProjectInfo; onStart: () => void }) {
+  const university = project?.university ?? 'Universidade Katyavala Bwila'
+  const institute = project?.institute ?? 'Instituto Politécnico'
+  const degree = project?.degree ?? 'Mestrado em Engenharia Informática'
+  const course = project?.course ?? 'Aprendizagem Profunda'
+  const group = project?.group ?? 'Grupo nº 4'
+  const teachers = project?.teachers?.length ? project.teachers : ['Miguel Rocha', 'Lázaro Makili']
+  const team = project?.team ?? []
+
   return (
     <div className="slide slide-capa">
+      <div className="cover-top reveal">
+        <div className="cover-institution">
+          <span className="cover-crest" aria-hidden="true">
+            <GraduationCap />
+          </span>
+          <span className="cover-institution-copy">
+            <b>{university}</b>
+            <em>{institute}</em>
+          </span>
+        </div>
+        <div className="cover-badge">
+          <Users aria-hidden="true" />
+          <span>{group}</span>
+        </div>
+      </div>
+
       <div className="cover-grid">
         <div className="cover-copy">
           <div className="cover-kicker reveal">
             <span className="cover-live" />
-            {meta.kicker}
+            Apresentação do trabalho de grupo
           </div>
           <h1 className="cover-title reveal" style={{ animationDelay: '70ms' }}>
             Humano <span>ou</span> IA?
@@ -535,14 +547,6 @@ function CoverSlide({ meta, onStart }: { meta: SlideMeta; onStart: () => void })
           <p className="cover-lead reveal" style={{ animationDelay: '140ms' }}>
             Classificação binária de textos em inglês com modelos NumPy e PyTorch.
           </p>
-          <div className="cover-meta reveal" style={{ animationDelay: '210ms' }}>
-            <span>
-              <GraduationCap /> Universidade Katyavala Bwila
-            </span>
-            <span>
-              <Users /> Grupo nº 4
-            </span>
-          </div>
           <div className="cover-actions reveal" style={{ animationDelay: '280ms' }}>
             <button type="button" className="btn btn-primary btn-lg" onClick={onStart}>
               Começar apresentação <ArrowRight />
@@ -553,47 +557,41 @@ function CoverSlide({ meta, onStart }: { meta: SlideMeta; onStart: () => void })
           </div>
         </div>
 
-        <div className="cover-visual reveal" style={{ animationDelay: '220ms' }}>
-          <div className="sample-card sample-human">
-            <div className="sample-top">
-              <Badge variant="human">human</Badge>
-              <span>Carta de motivação</span>
-            </div>
-            <p>
-              “The experiment failed twice before we found the leak. In hindsight, the second attempt taught us
-              more than the first.”
-            </p>
-            <div className="sample-signals">
-              <span>experiência</span>
-              <span>voz pessoal</span>
-              <span>ritmo irregular</span>
-            </div>
+        <div className="cover-identity reveal" style={{ animationDelay: '200ms' }}>
+          <div className="cover-identity-head">
+            <span className="cover-block-label">Identificação</span>
+            <span className="cover-identity-mark" aria-hidden="true">
+              D4
+            </span>
           </div>
-
-          <div className="sample-vs" aria-hidden="true">
-            <span>modelo</span>
-            <ArrowRight />
-          </div>
-
-          <div className="sample-card sample-ai">
-            <div className="sample-top">
-              <Badge variant="ai">ai</Badge>
-              <span>Relatório técnico</span>
+          <dl className="cover-facts">
+            <div>
+              <dt>Curso</dt>
+              <dd>{degree}</dd>
             </div>
-            <p>
-              “The experiment encountered two initial setbacks before the leak was successfully identified.
-              Ultimately, the second iteration provided valuable insights.”
-            </p>
-            <div className="sample-signals">
-              <span>formal</span>
-              <span>estrutura paralela</span>
-              <span>generalização</span>
+            <div>
+              <dt>Módulo</dt>
+              <dd>{course}</dd>
             </div>
-          </div>
-
-          <div className="cover-scan" aria-hidden="true">
-            <span />
-          </div>
+            <div>
+              <dt>Docentes</dt>
+              <dd>{teachers.join(' · ')}</dd>
+            </div>
+            <div>
+              <dt>Grupo</dt>
+              <dd>{group}</dd>
+            </div>
+          </dl>
+          {team.length ? (
+            <div className="cover-members">
+              <span className="cover-block-label">Membros do grupo</span>
+              <ul>
+                {team.map((name) => (
+                  <li key={name}>{name}</li>
+                ))}
+              </ul>
+            </div>
+          ) : null}
         </div>
       </div>
 
@@ -611,8 +609,8 @@ function CoverSlide({ meta, onStart }: { meta: SlideMeta; onStart: () => void })
           <span>avaliações independentes</span>
         </div>
         <div>
-          <b>15 min</b>
-          <span>oito blocos</span>
+          <b>3</b>
+          <span>fontes de dados</span>
         </div>
       </div>
     </div>
@@ -1287,7 +1285,7 @@ function ResultsSlide({ meta, models }: { meta: SlideMeta; models: ModelSummary[
             className={metric === 'accuracy' ? 'active' : ''}
             onClick={() => setMetric('accuracy')}
           >
-            Exatidão
+            Acurácia
           </button>
         </div>
         <span className="results-context">
@@ -1333,7 +1331,7 @@ function ResultsSlide({ meta, models }: { meta: SlideMeta; models: ModelSummary[
               </>
             ) : (
               <>
-                O <b>Transformer</b> lidera com F1 = 0,691. O <b>BoW</b> empata na exatidão (0,731), mas fica em
+                O <b>Transformer</b> lidera com F1 = 0,691. O <b>BoW</b> empata na acurácia (0,731), mas fica em
                 segundo por F1 (0,675).
               </>
             )}
@@ -1488,8 +1486,8 @@ function QuestionsSlide({
       <div className="questions-grid">
         <Reveal className="thanks" delay={60}>
           <MiniLabel>Fim da apresentação</MiniLabel>
-          <h2>Perguntas?</h2>
-          <p>Obrigado pela atenção.</p>
+          <h2>Obrigado.</h2>
+          <p>Ficam disponíveis para exploração.</p>
           <div className="team-list">
             {team.map((name) => (
               <span key={name}>{name}</span>
@@ -1706,7 +1704,7 @@ export function PresentationPage() {
   function renderSlide() {
     switch (meta.id) {
       case 'capa':
-        return <CoverSlide meta={meta} onStart={() => go(1)} />
+        return <CoverSlide project={data?.project} onStart={() => go(1)} />
       case 'contexto':
         return <ContextSlide meta={meta} />
       case 'dados':
@@ -1721,7 +1719,7 @@ export function PresentationPage() {
         return <ResultsSlide meta={meta} models={models} />
       case 'conclusao':
         return <ConclusionSlide meta={meta} models={models} />
-      case 'perguntas':
+      case 'encerramento':
         return <QuestionsSlide meta={meta} team={team} onRestart={() => go(0)} />
       default:
         return null
@@ -1758,7 +1756,7 @@ export function PresentationPage() {
             <div className={cn('deck-timer', overTime && 'over')}>
               <Timer />
               <span className="deck-time mono">{elapsed}</span>
-              <span className="deck-time-total">/ 15:00</span>
+              <span className="deck-time-total">{`/ ${formatClock(TOTAL_SECONDS)}`}</span>
               <button
                 type="button"
                 className="deck-mini"
@@ -1939,7 +1937,7 @@ export function PresentationPage() {
             </div>
             <h3>{meta.title}</h3>
             <div className="notes-time">
-              <Clock3 /> {meta.time} · slide {index + 1} de {SLIDES.length}
+              Slide {index + 1} de {SLIDES.length}
             </div>
 
             <div className="notes-block">
@@ -1997,8 +1995,8 @@ export function PresentationPage() {
                 </span>
               </div>
               <p>
-                A apresentação segue o guia de 15 minutos: contexto, dados, pipeline, modelos NumPy e PyTorch,
-                resultados, limitações e perguntas.
+                A apresentação segue o roteiro de 12 minutos: contexto, dados, pipeline, modelos NumPy e PyTorch,
+                resultados, limitações e encerramento.
               </p>
               <div className="help-links">
                 <Link to="/sobre" onClick={() => setHelpOpen(false)}>

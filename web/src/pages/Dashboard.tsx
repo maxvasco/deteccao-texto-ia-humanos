@@ -253,7 +253,7 @@ export function Dashboard() {
                 <span className="metric-value">{formatMetric(bestExternal?.metrics.external?.recall)}</span>
               </div>
               <div className="metric-row" data-tone={bestExternal?.tone}>
-                <span className="metric-name">Exactidão</span>
+                <span className="metric-name">Acurácia</span>
                 <Meter value={bestExternal?.metrics.external?.accuracy} tone={bestExternal?.tone} />
                 <span className="metric-value">{formatMetric(bestExternal?.metrics.external?.accuracy)}</span>
               </div>

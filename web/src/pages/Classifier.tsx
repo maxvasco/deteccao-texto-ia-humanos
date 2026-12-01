@@ -723,7 +723,7 @@ export function Classifier() {
                 <div className="card-title">Classificar um dataset ou ficheiro</div>
                 <div className="card-sub">
                   Use um dataset do projecto ou carregue um CSV/JSONL/TXT. A inferência usa os textos originais e,
-                  quando existem rótulos, a exactidão é calculada automaticamente.
+                  quando existem rótulos, a acurácia é calculada automaticamente.
                 </div>
               </div>
               <Badge variant="neutral"><Database style={{ width: 12 }} /> Lote</Badge>
@@ -785,7 +785,7 @@ export function Classifier() {
 
               <div className="text-xs muted" style={{ marginTop: 9 }}>
                 Escolha um dataset do projecto ou carregue um CSV/JSONL/TXT com uma coluna <code className="mono">text</code>.
-                Indique a quantidade de textos ou deixe o campo vazio para usar todos. Se existir uma coluna <code className="mono">label</code>, a exactidão é calculada automaticamente.
+                Indique a quantidade de textos ou deixe o campo vazio para usar todos. Se existir uma coluna <code className="mono">label</code>, a acurácia é calculada automaticamente.
               </div>
 
               {datasetMode === '__upload' ? (
@@ -918,7 +918,7 @@ export function Classifier() {
                   <div className="kpi-value">
                     {datasetAccuracy ? formatPercent(datasetAccuracy.correct / datasetAccuracy.total, 1) : '—'}
                   </div>
-                  <div className="kpi-label">Exactidão no dataset</div>
+                  <div className="kpi-label">Acurácia no dataset</div>
                   <div className="kpi-foot">
                     {datasetAccuracy ? `${datasetAccuracy.correct} de ${datasetAccuracy.total} rótulos correctos` : 'Dataset sem rótulos'}
                   </div>

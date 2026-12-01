@@ -105,7 +105,7 @@ export function ModelMetricsChart({ model }: { model: ModelSummary }) {
   const external = model.metrics.external
   const data = [
     { metric: 'F1', Interno: metrics?.f1 ?? 0, Externo: external?.f1 ?? 0 },
-    { metric: 'Exactidão', Interno: metrics?.accuracy ?? 0, Externo: external?.accuracy ?? 0 },
+    { metric: 'Acurácia', Interno: metrics?.accuracy ?? 0, Externo: external?.accuracy ?? 0 },
     { metric: 'Precisão', Interno: metrics?.precision ?? 0, Externo: external?.precision ?? 0 },
     { metric: 'Recall', Interno: metrics?.recall ?? 0, Externo: external?.recall ?? 0 },
   ]
@@ -273,7 +273,7 @@ export function ConfusionMatrix({
   return (
     <div>
       {title ? <div className="eyebrow" style={{ marginBottom: 10 }}>{title}</div> : null}
-      <div className="matrix">
+      <div className="matrix" title="Linhas: classe real · Colunas: previsão">
         <div className="mx-corner" />
         <div className="mx-head">Previsto IA</div>
         <div className="mx-head">Previsto humano</div>
@@ -284,14 +284,14 @@ export function ConfusionMatrix({
           <span>Verdadeiro positivo</span>
         </div>
         <div className="mx-cell bad">
-          <b>{metrics.fn}</b>
-          <span>Falso negativo</span>
+          <b>{metrics.fp}</b>
+          <span>Falso positivo</span>
         </div>
 
         <div className="mx-head vertical">Real humano</div>
         <div className="mx-cell bad">
-          <b>{metrics.fp}</b>
-          <span>Falso positivo</span>
+          <b>{metrics.fn}</b>
+          <span>Falso negativo</span>
         </div>
         <div className="mx-cell good">
           <b>{metrics.tn}</b>
@@ -309,12 +309,12 @@ export function ComparisonRadar({
   models: ModelSummary[]
   source: 'test' | 'external'
 }) {
-  const dimensions = ['F1', 'Exactidão', 'Precisão', 'Recall']
+  const dimensions = ['F1', 'Acurácia', 'Precisão', 'Recall']
   const data = dimensions.map((dimension) => {
     const row: Record<string, string | number> = { dimension }
     for (const model of models) {
       const metrics = source === 'external' ? model.metrics.external : model.metrics.test
-      const key = dimension === 'F1' ? 'f1' : dimension === 'Exactidão' ? 'accuracy' : dimension === 'Precisão' ? 'precision' : 'recall'
+      const key = dimension === 'F1' ? 'f1' : dimension === 'Acurácia' ? 'accuracy' : dimension === 'Precisão' ? 'precision' : 'recall'
       row[model.short] = metrics?.[key as keyof Metrics] ?? 0
     }
     return row

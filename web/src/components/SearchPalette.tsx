@@ -29,7 +29,7 @@ const QUICK_LINKS: SearchResult[] = [
   { type: 'dataset', id: 'download', title: 'Descarregar datasets', subtitle: 'Novas amostras do Hugging Face', href: '/descarregar' },
   { type: 'model', id: 'classifier', title: 'Classificador', subtitle: 'Experimentar os cinco modelos', href: '/classificador' },
   { type: 'notebook', id: 'notebooks', title: 'Notebooks', subtitle: 'Treze percursos guiados', href: '/notebooks' },
-  { type: 'doc', id: 'presentation', title: 'Apresentação', subtitle: '15 minutos, interactiva', href: '/apresentacao' },
+  { type: 'doc', id: 'presentation', title: 'Apresentação', subtitle: '12 minutos, interactiva', href: '/apresentacao' },
   { type: 'doc', id: 'docs', title: 'Documentação', subtitle: 'Relatório, guias e conceitos', href: '/documentacao' },
 ]
 

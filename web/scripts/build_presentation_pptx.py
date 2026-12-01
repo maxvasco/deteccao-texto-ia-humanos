@@ -236,7 +236,7 @@ def add_footer(slide, index, section):
              f"{index:02d} / 09", size=8.5, color=FAINT, bold=True,
              align=PP_ALIGN.CENTER, margin=0)
     add_text(slide, SW - MR - 3.0, FOOTER_Y + 0.08, 3.0, 0.24,
-             f"{section} · 15 min", size=8.5, color=FAINT,
+             f"{section}", size=8.5, color=FAINT,
              align=PP_ALIGN.RIGHT, margin=0)
 
 
@@ -410,7 +410,7 @@ tiles = [
     ("53 152", "exemplos de treino", TEAL),
     ("5", "modelos comparados", INDIGO),
     ("2", "avaliações independentes", AMBER),
-    ("15 min", "oito blocos", ROSE),
+    ("12 min", "de vídeo", ROSE),
 ]
 tw = (SW - 2 * ML - 3 * 0.16) / 4
 for i, (value, label, tone) in enumerate(tiles):
@@ -432,8 +432,8 @@ set_notes(
     slide,
     [
         "Cumprimentar e apresentar o grupo.",
-        "Enquadrar a sessão: 15 minutos, oito blocos, do problema aos resultados.",
-        "Dizer que esta aplicação acompanha a apresentação e permite explorar os modelos em tempo real.",
+        "Enquadrar a sessão: 12 minutos, nove slides, do problema aos resultados.",
+        "Esta é uma gravação: falar para a câmara, sem pausas para perguntas.",
     ],
     "A pergunta central: conseguimos distinguir texto humano de texto gerado por IA?",
     "Começar pelo problema, não pelos modelos.",
@@ -899,7 +899,7 @@ add_ranking(
 add_ranking(
     slide, ML, 4.48, 7.05, 2.45,
     "Ranking na avaliação externa", "dataset2 · 93 textos · ordenado por F1", external,
-    "O Transformer lidera com F1 = 0,691. O BoW empata na exatidão (0,731), mas fica em segundo por F1 (0,675).",
+    "O Transformer lidera com F1 = 0,691. O BoW empata na acurácia (0,731), mas fica em segundo por F1 (0,675).",
 )
 
 # matriz de confusão
@@ -913,14 +913,14 @@ add_text(slide, mx, my, cell_w, 0.26, "Previsto IA", size=8.5, color=MUTED,
          bold=True, align=PP_ALIGN.CENTER, margin=0)
 add_text(slide, mx + cell_w, my, cell_w, 0.26, "Previsto humano", size=8.5,
          color=MUTED, bold=True, align=PP_ALIGN.CENTER, margin=0)
-add_text(slide, cx + 0.05, my + 0.45, 0.9, 0.5, "Real IA", size=8.5,
+add_text(slide, cx + 0.05, my + 0.45, 0.93, 0.5, "Real IA", size=8.5,
          color=MUTED, bold=True, anchor=MSO_ANCHOR.MIDDLE, margin=0)
-add_text(slide, cx + 0.05, my + 1.3, 0.9, 0.5, "Real humano", size=8.5,
+add_text(slide, cx + 0.05, my + 1.3, 0.93, 0.5, "Real humano", size=8.5,
          color=MUTED, bold=True, anchor=MSO_ANCHOR.MIDDLE, margin=0)
 cells = [
     (mx, my + 0.34, "28", "Verdadeiro positivo", TEAL_SOFT, TEAL),
-    (mx + cell_w, my + 0.34, "14", "Falso negativo", AMBER_SOFT, AMBER),
-    (mx, my + 1.19, "11", "Falso positivo", AMBER_SOFT, AMBER),
+    (mx + cell_w, my + 0.34, "11", "Falso positivo", AMBER_SOFT, AMBER),
+    (mx, my + 1.19, "14", "Falso negativo", AMBER_SOFT, AMBER),
     (mx + cell_w, my + 1.19, "40", "Verdadeiro negativo", TEAL_SOFT, TEAL),
 ]
 for x0, y0, val, cap, fill, tone in cells:
@@ -951,9 +951,9 @@ add_footer(slide, 7, "Resultados")
 set_notes(
     slide,
     [
-        "No teste interno, a BiLSTM lidera com F1 = 0,946 e exatidão = 0,947; o Transformer fica com F1 = 0,934.",
-        "Na avaliação externa, o Transformer é o melhor por F1 (0,691) e tem exatidão = 0,731.",
-        "O BoW empata na exatidão, mas fica em segundo por F1 (0,675).",
+        "No teste interno, a BiLSTM lidera com F1 = 0,946 e acurácia = 0,947; o Transformer fica com F1 = 0,934.",
+        "Na avaliação externa, o Transformer é o melhor por F1 (0,691) e tem acurácia = 0,731.",
+        "O BoW empata na acurácia, mas fica em segundo por F1 (0,675).",
         "Ranking externo por F1: Transformer 0,691; BoW 0,675; DNN NumPy 0,661; Logística 0,624; BiLSTM 0,580.",
         "Matriz externa do Transformer: 28 VP, 14 FN, 11 FP, 40 VN. Na app, a matriz interna da BiLSTM é 3 738 VP, 249 FN, 174 FP, 3 813 VN.",
     ],
@@ -1037,23 +1037,23 @@ set_notes(
 
 
 # ---------------------------------------------------------------------------
-# Slide 9 — Perguntas
+# Slide 9 — Encerramento
 # ---------------------------------------------------------------------------
 
 slide = prs.slides.add_slide(blank)
 add_rect(slide, 0, 0, SW, SH, BG, rounded=False)
-add_header(slide, 9, "Perguntas", "08 · Perguntas",
-           "Perguntas e exploração",
-           "A aplicação, os notebooks e o relatório ficam disponíveis.")
+add_header(slide, 9, "Encerramento", "08 · Encerramento",
+           "Encerramento",
+           "Ligações para o projecto, os notebooks, o relatório e a aplicação.")
 
 add_rect(slide, ML, CONTENT_TOP, 5.0, 3.85, SURFACE, line=LINE, rounded=True)
 add_rect(slide, ML, CONTENT_TOP, 0.07, 3.85, TEAL, rounded=False)
 add_text(slide, ML + 0.28, CONTENT_TOP + 0.22, 4.4, 0.28,
          "Fim da apresentação", size=9, color=TEAL, bold=True, margin=0)
-add_text(slide, ML + 0.28, CONTENT_TOP + 0.66, 4.4, 0.7, "Perguntas?",
+add_text(slide, ML + 0.28, CONTENT_TOP + 0.66, 4.4, 0.7, "Obrigado",
          size=34, color=INK, bold=True, font=FONT_DISPLAY, margin=0)
 add_text(slide, ML + 0.28, CONTENT_TOP + 1.42, 4.4, 0.32,
-         "Obrigado pela atenção.", size=13, color=MUTED, margin=0)
+         "Ficam disponíveis para exploração.", size=13, color=MUTED, margin=0)
 team = ["Domingos Hengombe", "Hélder Muiengueno",
         "Janyra Dambi", "Malaquias Mussungo"]
 for i, name in enumerate(team):
@@ -1101,13 +1101,13 @@ for i, (term, definition) in enumerate(glossary):
              bold=True, margin=0)
     add_text(slide, xx, 6.4, gw - 0.2, 0.32, definition, size=8.8,
              color=MUTED, margin=0)
-add_footer(slide, 9, "Perguntas")
+add_footer(slide, 9, "Encerramento")
 set_notes(
     slide,
     [
-        "Deixar o repositório e os notebooks acessíveis.",
-        "Ter à mão o README, os notebooks de execução e o relatório final.",
-        "Usar os links para demonstrar o classificador, as métricas e a documentação.",
+        "Agradecer a atenção e apontar os links disponíveis.",
+        "Fechar sem perguntas: é um vídeo gravado, não uma sessão ao vivo.",
+        "Manter o slide 2 segundos em silêncio antes de terminar a gravação.",
     ],
     None,
     "F1, falsos positivos e falsos negativos estão no glossário deste slide.",

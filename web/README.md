@@ -78,7 +78,7 @@ npm run dev
 | `/notebooks` | Treze percursos convertidos dos notebooks reais, agrupados em **Dados** (D1–D4) e **Modelação** (00–08) |
 | `/notebooks/:id` | Código e saídas originais + laboratório interactivo específico |
 | `/documentacao` | Relatório, arquitectura, guias, conceitos e apresentação em Markdown |
-| `/apresentacao` | Deck interactivo de 15 minutos com nove slides, notas do orador, cronómetro, atalhos de teclado e gráficos reais |
+| `/apresentacao` | Deck interactivo de 12 minutos com nove slides, notas do orador, cronómetro, atalhos de teclado e gráficos reais |
 | `/sobre` | Ligação ao projecto, equipa, docentes e princípios de leitura apenas |
 
 ### Funcionalidades transversais
@@ -93,12 +93,12 @@ npm run dev
 
 ### Apresentação interactiva
 
-A rota `/apresentacao` transforma o guia de 15 minutos num deck navegável:
+A rota `/apresentacao` transforma o roteiro de 12 minutos num deck navegável:
 
-- **Nove slides** seguem os oito blocos do guia, da capa às perguntas, com tempos por secção.
-- **Navegação** por setas, espaço, `Home`/`End` e barra inferior; `F` entra em ecrã inteiro e `N` abre as notas do orador.
+- **Nove slides** seguem o roteiro, de uma capa institucional (universidade, curso, docentes, módulo e grupo) ao encerramento.
+- **Navegação** por setas, espaço, `Home`/`End` e barra inferior; `F` entra em ecrã inteiro e a capa ocupa toda a área disponível; `N` abre as notas do orador.
 - **Transições animadas** entre slides, seleccionáveis no menu **Transição** ou com `T`: **Transformer** (perspectiva 3D com varrimento de atenção), deslizar, fundir e zoom; a preferência fica guardada.
-- **Cronómetro** de 15 minutos com pausa, reinício, tempo restante e aviso quando o tempo termina.
+- **Cronómetro** de 12 minutos com pausa, reinício, tempo restante e aviso quando o tempo termina.
 - **Interacções reais**: sigmóide ajustável, pipeline passo a passo, abas de código NumPy/PyTorch, ranking interno/externo e matriz de confusão por modelo.
 - **Código e métricas reais**: os excertos vêm dos notebooks e os valores são lidos de `/api/overview`; nada é fixado no frontend.
 - **Acessibilidade**: suporte a `prefers-reduced-motion`, foco visível e atalhos documentados numa ajuda integrada.
@@ -145,7 +145,7 @@ No modo **Sobre um dataset**, além dos seis conjuntos do projecto, a opção **
 - **Colunas**: uma coluna de texto (`text`, `texto`, `content`, `body`, …) e, opcionalmente, `label` (`human`/`ai` e sinónimos como `generated`, `machine`, `real`).
 - **Quantidade editável**: o campo **Textos** aceita qualquer número positivo; deixando-o vazio, todos os textos são classificados. O ficheiro está limitado a 12 MB e a inferência corre em lotes internos de 500 para o worker.
 - **Privacidade**: o ficheiro é enviado ao backend, analisado e classificado **em memória**; não é copiado nem guardado no projecto.
-- Se existir `label`, a exactidão é calculada; se não existir, a coluna “Real” fica vazia.
+- Se existir `label`, a acurácia é calculada; se não existir, a coluna “Real” fica vazia.
 
 ---
 

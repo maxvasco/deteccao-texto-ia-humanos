@@ -12,7 +12,7 @@ type Source = 'test' | 'external'
 
 const METRIC_COLUMNS = [
   { key: 'f1', label: 'F1' },
-  { key: 'accuracy', label: 'Exactidão' },
+  { key: 'accuracy', label: 'Acurácia' },
   { key: 'precision', label: 'Precisão' },
   { key: 'recall', label: 'Recall' },
 ] as const
