@@ -27,7 +27,7 @@
 Trabalho prático desenvolvido pelo Grupo nº 4 no âmbito da unidade curricular de Aprendizagem Profunda. O projecto estuda modelos de aprendizagem automática que distinguem texto gerado por sistemas de inteligência artificial de texto escrito por humanos, numa classificação binária (`ai` / `human`) para a língua inglesa.
 
 
-**Relatório final:** disponível em `documents/relatorio_final.pdf` e `documents/relatorio_final.docx`.
+**Relatório final:** disponível no diretório [`documents/`](documents/), no repositório GitHub do grupo. [Consultar o relatório em PDF](documents/MEI%20UKB%20-%20Grupo%204%20-%20Aprendizagem%20Profunda.pdf).
 
 ## Estrutura do projecto
 
