@@ -83,7 +83,7 @@ npm run dev
 
 ### Funcionalidades transversais
 
-- Tema claro/escuro com persistência local
+- Tema nocturno por omissão, com alternativa clara e persistência local
 - Menu lateral colapsável: alterna entre etiquetas completas e apenas ícones, com a preferência guardada
 - Paleta de comandos (`Ctrl/⌘ + K`) com pesquisa em modelos, datasets, notebooks e documentação
 - Sidebar responsiva com scrim, topbar com breadcrumbs e estado da API/inferência
@@ -156,7 +156,7 @@ web/
 ├─ src/                     React 19 + TypeScript + Vite
 │  ├─ pages/                Uma página por rota
 │  ├─ components/           Shell, UI, gráficos, markdown, laboratórios
-│  ├─ styles/               Tokens e camadas CSS (tema claro/escuro)
+│  ├─ styles/               Tokens e camadas CSS (tema nocturno por omissão e variante clara)
 │  └─ lib/                  Cliente API, tipos, hooks, formatação
 ├─ server/
 │  ├─ index.mjs             API Express 5 + serving do build
@@ -264,3 +264,5 @@ npm start           # produção
 ---
 
 Feito para o trabalho de **Aprendizagem Profunda** · Mestrado em Engenharia Informática · Instituto Politécnico da Universidade Katyavala Bwila · Grupo nº 4.
+
+

@@ -147,3 +147,7 @@ python -m codigo.prever_llm --data data/dataset2_validacao.csv --estrategia zero
 python -m codigo.prever_llm --data data/exemplo_submissao.csv --estrategia few-shot \
     --exemplos data/dataset_unificado.csv --output resultados/predicoes_llm.csv
 ```
+
+## Vídeo de apresentação
+
+[Assistir ao vídeo de apresentação do trabalho](https://drive.google.com/file/d/1Zf5bGnrGczUfsHLehlWEzudfbCTI6RFA/view?usp=sharing)

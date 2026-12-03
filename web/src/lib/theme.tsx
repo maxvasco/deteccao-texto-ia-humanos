@@ -11,8 +11,8 @@ interface ThemeContextValue {
 const ThemeContext = createContext<ThemeContextValue | null>(null)
 
 function initialTheme(): Theme {
-  if (typeof document !== 'undefined' && document.documentElement.dataset.theme === 'dark') return 'dark'
-  return 'light'
+  if (typeof document !== 'undefined' && document.documentElement.dataset.theme === 'light') return 'light'
+  return 'dark'
 }
 
 export function ThemeProvider({ children }: { children: ReactNode }) {
@@ -23,7 +23,7 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
     const meta = document.querySelector('meta[name="theme-color"]')
     if (meta) meta.setAttribute('content', theme === 'dark' ? '#12110f' : '#f6f2ea')
     try {
-      localStorage.setItem('detectai-theme', theme)
+      localStorage.setItem('detectai-theme-v2', theme)
     } catch {
       /* ignore */
     }

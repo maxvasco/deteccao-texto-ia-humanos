@@ -29,32 +29,35 @@ ML, MR = 0.62, 0.62
 CONTENT_TOP = 1.95
 FOOTER_Y = 7.04
 
-# Paleta do tema claro da aplicação
-BG = "F5F1E9"
-SURFACE = "FFFDF9"
-SURFACE2 = "F8F3EA"
-SURFACE3 = "EFE9DD"
-INK = "211F1B"
-MUTED = "777063"
-FAINT = "9A9182"
-LINE = "E6DFD1"
-LINE_STRONG = "D5CAB9"
+# Paleta do tema nocturno da aplicação
+BG = "12110F"
+SURFACE = "1C1A16"
+SURFACE2 = "24211C"
+SURFACE3 = "2D2922"
+INK = "F4EEE2"
+MUTED = "9F9687"
+FAINT = "756D61"
+LINE = "302B24"
+LINE_STRONG = "453E33"
 
-TEAL = "0F766E"
-TEAL_DARK = "0B5D57"
-TEAL_SOFT = "D9EFE9"
-AMBER = "B45309"
-AMBER_SOFT = "F9E8C9"
-DANGER = "B42318"
-SUCCESS = "067647"
-INDIGO = "4F46E5"
-ROSE = "BE123C"
-CYAN = "0E7490"
+TEAL = "6FCFC2"
+TEAL_DARK = "D5F1EA"
+TEAL_SOFT = "173A36"
+ACCENT_CONTRAST = "082B28"
+AMBER = "E0A458"
+AMBER_SOFT = "3A2B16"
+DANGER = "E58B7F"
+DANGER_SOFT = "3A1F1B"
+SUCCESS = "6CCB96"
+INDIGO = "9AA9BD"
+ROSE = "D99197"
+CYAN = "79BCCC"
+CYAN_SOFT = "18343B"
 
-CODE_BG = "1C1A16"
+CODE_BG = "0F0E0C"
 CODE_INK = "F4EEE2"
-CODE_COMMENT = "F0B866"
-CODE_KEYWORD = "5EEAD4"
+CODE_COMMENT = "EDBA77"
+CODE_KEYWORD = "6FCFC2"
 
 FONT_DISPLAY = "Georgia"
 FONT_BODY = "Calibri"
@@ -212,7 +215,7 @@ def add_header(slide, index, section, kicker, title, lead):
 
     # marca e identificação
     add_rect(slide, ML, 0.25, 0.3, 0.3, TEAL, rounded=True)
-    add_text(slide, ML, 0.25, 0.3, 0.3, "D", size=12, color="FFFFFF", bold=True,
+    add_text(slide, ML, 0.25, 0.3, 0.3, "D", size=12, color=ACCENT_CONTRAST, bold=True,
              font=FONT_DISPLAY, align=PP_ALIGN.CENTER, anchor=MSO_ANCHOR.MIDDLE,
              margin=0, line_spacing=1.0)
     add_text(slide, ML + 0.4, 0.25, 4.6, 0.3, "DetectAI · Apresentação interactiva",
@@ -251,7 +254,7 @@ def set_notes(slide, bullets, phrase=None, tip=None):
 
 
 def add_code_block(slide, x, y, w, h, title, lines, size=8.6):
-    add_rect(slide, x, y, w, h, CODE_BG, line="33302A", rounded=True)
+    add_rect(slide, x, y, w, h, CODE_BG, line=LINE, rounded=True)
     add_text(slide, x + 0.16, y + 0.1, w - 0.32, 0.26, title, size=9.5,
              color=CODE_KEYWORD, bold=True, font=FONT_MONO, margin=0)
     top = y + 0.42
@@ -422,7 +425,7 @@ for i, (value, label, tone) in enumerate(tiles):
              color=MUTED, bold=True, align=PP_ALIGN.CENTER, margin=0)
 
 add_badge(slide, ML, 6.12, 2.5, 0.38, "Começar apresentação →",
-          TEAL, "FFFFFF", 10)
+          TEAL, ACCENT_CONTRAST, 10)
 add_text(slide, ML, 6.62, 8.0, 0.3,
          "← → ou espaço · F ecrã inteiro", size=9, color=FAINT, margin=0)
 add_text(slide, SW - MR - 4.0, 6.62, 4.0, 0.3,
@@ -662,7 +665,7 @@ add_text(slide, x + 6.05, y + 0.22, w - 6.3, 0.3, "PASSO 05 · PREVISÃO", size=
 add_text(slide, x + 6.05, y + 0.58, w - 6.3, 0.5,
          "p(ai) ≥ 0,5 classifica como ai; caso contrário, human.", size=12.5,
          color=INK, margin=0)
-add_badge(slide, x + 6.05, y + 1.18, 1.1, 0.36, "ai", TEAL, "FFFFFF", 11)
+add_badge(slide, x + 6.05, y + 1.18, 1.1, 0.36, "ai", TEAL, ACCENT_CONTRAST, 11)
 add_footer(slide, 4, "Pipeline")
 set_notes(
     slide,
@@ -708,7 +711,7 @@ z0 = 0.8
 p0 = 1 / (1 + math.exp(-z0))
 mx = chart_x + (z0 + 8) / 16 * chart_w
 my = chart_y + (1 - p0) * chart_h
-add_oval(slide, mx - 0.075, my - 0.075, 0.15, 0.15, AMBER, "FFFFFF", 1.2)
+add_oval(slide, mx - 0.075, my - 0.075, 0.15, 0.15, AMBER, SURFACE, 1.2)
 add_text(slide, x + 0.05, y + 3.1, w - 0.1, 0.34, f"z = {z0:.1f}    σ = {p0:.3f}  →  AI",
          size=14, color=TEAL_DARK, bold=True, font=FONT_MONO, align=PP_ALIGN.CENTER, margin=0)
 add_text(slide, x + 0.12, y + 3.52, w - 0.24, 0.5,
@@ -725,7 +728,7 @@ mw = (SW - MR - mx0 - 0.2) / 2
 model_cards = [
     (mx0, TEAL, TEAL_SOFT, "NumPy", "4 001 params", "Regressão logística",
      "TF-IDF de 1–2 gramas, gradiente descendente e L2. A baseline transparente.", "0,750", "0,624"),
-    (mx0 + mw + 0.2, CYAN, "E0F2FE", "NumPy", "256 129 params", "DNN NumPy",
+    (mx0 + mw + 0.2, CYAN, CYAN_SOFT, "NumPy", "256 129 params", "DNN NumPy",
      "Uma camada escondida ReLU, saída sigmoide, SGD, L2 e early stopping.", "0,669", "0,661"),
 ]
 for xx, tone, soft, badge, params, name, desc, fi, fe in model_cards:
@@ -1005,7 +1008,7 @@ limits = [
 for xx, title, desc, tone, glyph in limits:
     add_rect(slide, xx, 4.02, 3.89, 1.92, SURFACE, line=LINE, rounded=True)
     add_oval(slide, xx + 0.2, 4.22, 0.44, 0.44,
-             TEAL_SOFT if tone == TEAL else (AMBER_SOFT if tone == AMBER else "FBE4E0"))
+             TEAL_SOFT if tone == TEAL else (AMBER_SOFT if tone == AMBER else DANGER_SOFT))
     add_text(slide, xx + 0.2, 4.22, 0.44, 0.44, glyph, size=15, color=tone,
              bold=True, align=PP_ALIGN.CENTER, anchor=MSO_ANCHOR.MIDDLE, margin=0)
     add_text(slide, xx + 0.78, 4.22, 2.9, 0.36, title, size=12.5, color=INK,

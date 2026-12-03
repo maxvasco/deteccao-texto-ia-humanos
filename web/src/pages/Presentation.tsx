@@ -1559,6 +1559,7 @@ export function PresentationPage() {
   const [isFullscreen, setIsFullscreen] = useState(false)
   const [seconds, setSeconds] = useState(0)
   const [running, setRunning] = useState(true)
+  const videoMode = new URLSearchParams(window.location.search).get('video') === '1'
 
   const meta = SLIDES[index]
   const models = data?.models ?? []
@@ -1727,7 +1728,7 @@ export function PresentationPage() {
   }
 
   return (
-    <div className="deck-page">
+    <div className="deck-page" data-theme="dark" data-video={videoMode ? '1' : undefined}>
       <section className="deck" ref={deckRef} aria-label="Apresentação interactiva">
         <div className="deck-aurora" aria-hidden="true">
           <i />

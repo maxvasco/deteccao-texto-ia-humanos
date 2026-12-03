@@ -6,6 +6,19 @@
   position: relative;
 }
 
+/* Modo de gravação: ocupa o viewport sem depender do fullscreen do browser. */
+.deck-page[data-video='1'] {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  overflow: hidden;
+  background: var(--bg);
+}
+
+.deck-page[data-video='1'] .deck-hint {
+  display: none;
+}
+
 .deck {
   position: relative;
   isolation: isolate;
@@ -3273,7 +3286,7 @@
 /*  Fullscreen                                                                */
 /* ========================================================================== */
 
-.deck:fullscreen {
+:is(.deck:fullscreen, .deck-page[data-video='1'] .deck) {
   width: 100vw;
   height: 100vh;
   min-height: 0;
@@ -3281,70 +3294,70 @@
   border-radius: 0;
 }
 
-.deck:fullscreen .deck-bar {
+:is(.deck:fullscreen, .deck-page[data-video='1'] .deck) .deck-bar {
   height: 64px;
   padding-inline: clamp(20px, 2.6vw, 44px);
 }
 
-.deck:fullscreen .deck-stage {
+:is(.deck:fullscreen, .deck-page[data-video='1'] .deck) .deck-stage {
   padding: clamp(22px, 4vh, 52px) clamp(24px, 5.4vw, 112px);
 }
 
-.deck:fullscreen .slide {
+:is(.deck:fullscreen, .deck-page[data-video='1'] .deck) .slide {
   max-width: 1640px;
 }
 
-.deck:fullscreen .deck-motion {
+:is(.deck:fullscreen, .deck-page[data-video='1'] .deck) .deck-motion {
   max-width: 1640px;
 }
 
-.deck:fullscreen .deck-foot {
+:is(.deck:fullscreen, .deck-page[data-video='1'] .deck) .deck-foot {
   height: 62px;
 }
 
 /* A capa ocupa toda a altura disponível no ecrã inteiro. */
-.deck:fullscreen .deck-motion:has(.slide-capa) {
+:is(.deck:fullscreen, .deck-page[data-video='1'] .deck) .deck-motion:has(.slide-capa) {
   display: flex;
   flex-direction: column;
   min-height: 100%;
 }
 
-.deck:fullscreen .deck-motion:has(.slide-capa) > .slide-capa {
+:is(.deck:fullscreen, .deck-page[data-video='1'] .deck) .deck-motion:has(.slide-capa) > .slide-capa {
   flex: 1;
   justify-content: space-between;
 }
 
-.deck:fullscreen .cover-title {
+:is(.deck:fullscreen, .deck-page[data-video='1'] .deck) .cover-title {
   font-size: clamp(56px, 5.4vw, 108px);
 }
 
-.deck:fullscreen .cover-lead {
+:is(.deck:fullscreen, .deck-page[data-video='1'] .deck) .cover-lead {
   max-width: 34ch;
   font-size: clamp(16px, 1.15vw, 21px);
 }
 
-.deck:fullscreen .cover-stats > div {
+:is(.deck:fullscreen, .deck-page[data-video='1'] .deck) .cover-stats > div {
   padding: clamp(14px, 1.7vh, 22px) clamp(18px, 1.8vw, 28px);
 }
 
-.deck:fullscreen .cover-stats b {
+:is(.deck:fullscreen, .deck-page[data-video='1'] .deck) .cover-stats b {
   font-size: clamp(24px, 1.9vw, 34px);
 }
 
 @media (min-width: 1600px) {
-  .deck:fullscreen .cover-identity {
+  :is(.deck:fullscreen, .deck-page[data-video='1'] .deck) .cover-identity {
     padding: clamp(24px, 2vw, 34px);
   }
 
-  .deck:fullscreen .cover-facts {
+  :is(.deck:fullscreen, .deck-page[data-video='1'] .deck) .cover-facts {
     gap: 12px;
   }
 
-  .deck:fullscreen .cover-facts dd {
+  :is(.deck:fullscreen, .deck-page[data-video='1'] .deck) .cover-facts dd {
     font-size: 14px;
   }
 
-  .deck:fullscreen .cover-members li {
+  :is(.deck:fullscreen, .deck-page[data-video='1'] .deck) .cover-members li {
     font-size: 11.5px;
   }
 }
@@ -3375,11 +3388,11 @@
     overflow: visible;
   }
 
-  .deck:fullscreen {
+  :is(.deck:fullscreen, .deck-page[data-video='1'] .deck) {
     height: 100vh;
   }
 
-  .deck:fullscreen .deck-stage {
+  :is(.deck:fullscreen, .deck-page[data-video='1'] .deck) .deck-stage {
     overflow-y: auto;
   }
 

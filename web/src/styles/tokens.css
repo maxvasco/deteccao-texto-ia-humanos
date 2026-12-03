@@ -86,7 +86,8 @@
   --speed: 180ms;
 }
 
-:root[data-theme='dark'] {
+:root[data-theme='dark'],
+[data-theme='dark'] {
   color-scheme: dark;
 
   --bg: #12110f;
@@ -97,7 +98,7 @@
   --ink: #f4eee2;
   --ink-soft: #d7cebd;
   --muted: #9f9687;
-  --faint: #756d61;
+  --faint: #8a8172;
   --line: #302b24;
   --line-strong: #453e33;
 
